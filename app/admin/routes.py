@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from flask import (
     Blueprint, render_template, redirect, url_for, flash, request,
-    jsonify, send_file,
+    jsonify, send_file, current_app,
 )
 from flask_login import current_user
 from sqlalchemy import func
@@ -423,7 +423,7 @@ def order_status_update(order_id):
                 from app.services.push_service import notify_customer
                 notify_customer(db, order, 'Order updated', 'Your order is now ' + order.status.replace('_', ' ') + '.', 'order-status-' + str(order.id) + '-' + order.status)
             except Exception:
-                pass
+                current_app.logger.exception("Could not send customer order-status push for order %s", order.order_number)
         try:
             from app.services.email_service import notify_order_status
             settings = db.query(RestaurantSettings).first()
@@ -984,7 +984,7 @@ def assign_rider(order_id):
         if rider_id and str(previous_rider_id or "") != str(rider_id):
             notify_rider_assignment(db, order, db.get(Rider, int(rider_id)))
     except Exception:
-        pass
+        current_app.logger.exception("Could not send rider-assignment push for order %s", order.order_number)
     # Email customer when rider assigned
     try:
         if rider_id:
