@@ -28,8 +28,8 @@ def save_subscription(db, data, audience, user_id=None, rider_id=None, order_id=
 
 def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, order_id=None, tag=None):
     private_key = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
-    subject = os.environ.get("VAPID_CLAIMS_SUB", "mailto:hello@meghahotel.com").strip()
-    if not public_key() or not private_key:
+    subject = os.environ.get("VAPID_CLAIMS_SUB", "").strip()
+    if not public_key() or not private_key or not subject:
         current_app.logger.info("Web Push skipped: VAPID keys are not configured.")
         return 0
     query = db.query(PushSubscription).filter_by(audience=audience)
@@ -50,6 +50,7 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
                 data=json.dumps({"title": title, "body": body, "url": url, "tag": tag or "megha-" + audience}),
                 vapid_private_key=private_key,
                 vapid_claims={"sub": subject},
+                ttl=86400,
             )
             sent += 1
         except WebPushException as exc:
