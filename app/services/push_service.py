@@ -10,20 +10,43 @@ def public_key():
 
 
 def save_subscription(db, data, audience, user_id=None, rider_id=None, order_id=None):
+    """Upsert by endpoint: SQLite enforces endpoint uniqueness across all audiences."""
     sub = data.get("subscription") or data
     endpoint = (sub.get("endpoint") or "").strip()
     keys = sub.get("keys") or {}
     p256dh, auth = keys.get("p256dh"), keys.get("auth")
     if not endpoint.startswith("https://") or not p256dh or not auth:
         raise ValueError("Invalid push subscription.")
-    row = db.query(PushSubscription).filter_by(endpoint=endpoint, audience=audience, user_id=user_id, rider_id=rider_id, order_id=order_id).first()
-    if row is None:
-        row = PushSubscription(endpoint=endpoint, p256dh=p256dh, auth=auth)
-        db.add(row)
-    row.p256dh, row.auth = p256dh, auth
-    row.audience, row.user_id, row.rider_id, row.order_id = audience, user_id, rider_id, order_id
-    db.commit()
-    return row
+
+    try:
+        # The endpoint is globally unique in the deployed SQLite database.
+        # Reuse an existing row instead of inserting a duplicate for this login.
+        row = db.query(PushSubscription).filter_by(endpoint=endpoint).first()
+        if row is None:
+            row = PushSubscription(endpoint=endpoint, p256dh=p256dh, auth=auth)
+            db.add(row)
+        row.p256dh = p256dh
+        row.auth = auth
+        row.audience = audience
+        row.user_id = user_id
+        row.rider_id = rider_id
+        row.order_id = order_id
+        db.commit()
+        return row
+    except Exception:
+        db.rollback()
+        # Handle a concurrent request that inserted the same endpoint.
+        row = db.query(PushSubscription).filter_by(endpoint=endpoint).first()
+        if row is None:
+            raise
+        row.p256dh = p256dh
+        row.auth = auth
+        row.audience = audience
+        row.user_id = user_id
+        row.rider_id = rider_id
+        row.order_id = order_id
+        db.commit()
+        return row
 
 
 def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, order_id=None, tag=None):
