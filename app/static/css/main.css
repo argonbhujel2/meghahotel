@@ -582,3 +582,36 @@ h3 { font-size: 1.15rem; }
   .nav-links li:last-child a { border-bottom: 0; }
   .nav-links a:active { color: var(--primary); background: var(--bg-alt); }
 }
+
+
+/* Render the actual hamburger glyph (☰), not three detached dash bars */
+@media (max-width: 768px) {
+  .nav-toggle {
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 29px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .nav-toggle .nav-toggle-icon {
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: transparent;
+    font-size: 29px;
+    line-height: 1;
+    transform: none;
+    transition: transform .18s ease;
+  }
+  .nav-toggle.is-open .nav-toggle-icon {
+    font-size: 0;
+  }
+  .nav-toggle.is-open .nav-toggle-icon::after {
+    content: "×";
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+}
