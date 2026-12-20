@@ -166,7 +166,8 @@
       var r=await fetch('/api/push/rider',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
       ps.textContent='Delivery alerts enabled ✓';pb.textContent='🔔 Alerts enabled';
     }catch(e){ps.textContent=e.message;pb.disabled=false;}});
-\n    var btn = document.getElementById('btn-gps');
+
+    var btn = document.getElementById('btn-gps');
     var st = document.getElementById('gps-st');
     var watchId = null;
     function send(lat, lng) {
