@@ -66,45 +66,19 @@ def create_order(
         settings = session.query(RestaurantSettings).first()
         if settings and getattr(settings, "delivery_enabled", True) is False:
             raise ValueError("Online delivery is currently unavailable.")
-        from app.services.delivery_service import is_within_delivery_area
-        if settings and settings.delivery_center_lat and settings.delivery_center_lng:
-            ok, dist = is_within_delivery_area(
-                customer_lat, customer_lng,
-                center_lat=settings.delivery_center_lat,
-                center_lng=settings.delivery_center_lng,
-                radius_km=getattr(settings, "delivery_radius_km", 5) or 5,
-            )
-            if customer_lat is None or customer_lng is None:
-                raise ValueError("Please enable location so we can check if we deliver to your area.")
-            if not ok:
-                raise ValueError(
-                    f"Sorry, you are outside our delivery area"
-                    + (f" ({dist:.1f} km away, max {settings.delivery_radius_km} km)." if dist is not None else ".")
-                )
-        # Fee from distance (admin base + per km)
-        from app.services.delivery_service import calculate_delivery_fee_paisa
-        if settings:
-            _, dist_for_fee = is_within_delivery_area(
-                customer_lat, customer_lng,
-                center_lat=settings.delivery_center_lat,
-                center_lng=settings.delivery_center_lng,
-                radius_km=getattr(settings, "delivery_radius_km", 5) or 5,
-            ) if settings.delivery_center_lat and settings.delivery_center_lng else (True, None)
-            # recompute dist if needed
-            if dist_for_fee is None and customer_lat and customer_lng and settings.delivery_center_lat:
-                from app.services.delivery_service import haversine_km
-                dist_for_fee = haversine_km(
-                    settings.delivery_center_lat, settings.delivery_center_lng,
-                    customer_lat, customer_lng,
-                )
-            computed = calculate_delivery_fee_paisa(
-                dist_for_fee,
-                base_paisa=int(getattr(settings, "delivery_fee_paisa", 0) or 0),
-                per_km_paisa=int(getattr(settings, "delivery_fee_per_km_paisa", 0) or 0),
-                free_within_km=float(getattr(settings, "delivery_free_within_km", 0) or 0),
-            )
-            if not delivery_fee_paisa:
-                delivery_fee_paisa = computed
+        if customer_lat is None or customer_lng is None:
+            raise ValueError("Please share your GPS location to verify delivery coverage.")
+        from app.services.delivery_service import (
+            is_inside_urlabari, haversine_km, calculate_delivery_fee_paisa,
+        )
+        if not is_inside_urlabari(customer_lat, customer_lng):
+            raise ValueError("Sorry, delivery is available only inside Urlabari Municipality.")
+        # Always recalculate server-side; never trust a fee sent by the browser.
+        distance_km = haversine_km(
+            26.665561083477854, 87.63835247486199,
+            customer_lat, customer_lng,
+        )
+        delivery_fee_paisa = calculate_delivery_fee_paisa(distance_km)
     if order_type == "dine_in":
         if not table_token:
             raise ValueError("Table token is required for dine-in orders.")
