@@ -179,7 +179,7 @@
       if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
       if(window.MeghaSound)window.MeghaSound.unlock();
       var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
-      var reg=await navigator.serviceWorker.register('/static/rider-sw.js');var sub=await reg.pushManager.getSubscription();
+      var reg=await navigator.serviceWorker.register('/rider/sw.js',{scope:'/rider/'});await navigator.serviceWorker.ready;var sub=await reg.pushManager.getSubscription();
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
       var r=await fetch('/api/push/rider',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
       ps.textContent='Delivery alerts enabled ✓';pb.textContent='🔔 Alerts enabled';
