@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Megha Admin">
-  <link rel="manifest" href="{{ url_for('public.web_manifest') }}">
+  <link rel="manifest" href="/static/admin-manifest.json">
   <link rel="icon" href="{{ restaurant_favicon }}">
   <link rel="apple-touch-icon" href="/pwa-icon/192.png">
   <title>{% block title %}Admin{% endblock %} | {{ restaurant.name if restaurant else 'Megha Hotel' }}</title>
@@ -78,7 +78,7 @@
       document.getElementById('admin-sidebar')?.classList.toggle('open');
     });
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(function(){});
+      navigator.serviceWorker.register('/admin/sw.js', {scope: '/admin/'}).catch(function(){});
     }
   </script>
   <script>
@@ -95,7 +95,7 @@
         var keyResponse=await fetch('/api/push/public-key',{cache:'no-store'});
         var keyData=await keyResponse.json();
         if(!keyResponse.ok||!keyData.publicKey)throw Error('VAPID public key is missing on the server.');
-        var reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+        var reg=await navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});
         await navigator.serviceWorker.ready;
         var sub=await reg.pushManager.getSubscription();
         if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(keyData.publicKey)});
