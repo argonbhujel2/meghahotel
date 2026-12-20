@@ -212,7 +212,7 @@
         navigator.geolocation.getCurrentPosition(function(pos){
           var origin=pos.coords.latitude+','+pos.coords.longitude;
           var destination=lat+','+lng;
-          var url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving&dir_action=navigate';
+          var url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving';
           window.location.assign(url);
         },function(error){
           button.disabled=false; button.textContent=oldText;
