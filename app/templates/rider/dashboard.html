@@ -149,6 +149,8 @@
     {% endfor %}
     {% endif %}
   </div>
+  <footer style="max-width:520px;margin:1rem auto;padding:1rem;text-align:center;color:#78716C;font-size:.82rem">Technology by <a href="https://uucc.org.np" target="_blank" rel="noopener" style="color:#7B2D26">UUCC — United Utility &amp; Computing Company</a></footer>
+  <script src="{{ url_for('static', filename='js/megha-notification-sound.js') }}"></script>
   <script>
   (function(){
     if ('serviceWorker' in navigator) {
@@ -160,6 +162,7 @@
     if(pb)pb.addEventListener('click',async function(){pb.disabled=true;ps.textContent='Enabling…';try{
       if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
       if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
+      if(window.MeghaSound)window.MeghaSound.unlock();
       var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
       var reg=await navigator.serviceWorker.register('/static/rider-sw.js');var sub=await reg.pushManager.getSubscription();
       if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
