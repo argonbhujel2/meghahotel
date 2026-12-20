@@ -27,47 +27,19 @@
 
   
   
-  <h2 style="margin:1.5rem 0 1rem;color:#7B2D26">Delivery area (map)</h2>
+  <h2 style="margin:1.5rem 0 1rem;color:#7B2D26">Delivery area</h2>
   <div class="panel" style="border:1px solid #E7E0D5;padding:1rem;margin-bottom:1rem;background:#FAF7F2">
     <div class="form-group">
       <label><input type="checkbox" name="delivery_enabled" value="1" {{ 'checked' if not settings or settings.delivery_enabled is not defined or settings.delivery_enabled else '' }}> Enable online delivery</label>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Restaurant / hub latitude</label>
-        <input type="text" name="delivery_center_lat" value="{{ settings.delivery_center_lat if settings and settings.delivery_center_lat else '26.663' }}" placeholder="26.663">
-      </div>
-      <div class="form-group">
-        <label>Restaurant / hub longitude</label>
-        <input type="text" name="delivery_center_lng" value="{{ settings.delivery_center_lng if settings and settings.delivery_center_lng else '87.590' }}" placeholder="87.590">
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Max delivery radius (km)</label>
-        <input type="number" step="0.1" min="0.5" name="delivery_radius_km" value="{{ settings.delivery_radius_km if settings and settings.delivery_radius_km else 5 }}">
-      </div>
-      <div class="form-group">
-        <label>Base delivery fee (NPR)</label>
-        <input type="number" step="1" min="0" name="delivery_fee_npr" value="{{ ((settings.delivery_fee_paisa or 0) / 100) if settings else 0 }}">
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Extra fee per km (NPR)</label>
-        <input type="number" step="1" min="0" name="delivery_fee_per_km_npr" value="{{ ((settings.delivery_fee_per_km_paisa or 0) / 100) if settings and settings.delivery_fee_per_km_paisa is defined else 0 }}">
-      </div>
-      <div class="form-group">
-        <label>Free delivery within (km)</label>
-        <input type="number" step="0.1" min="0" name="delivery_free_within_km" value="{{ settings.delivery_free_within_km if settings and settings.delivery_free_within_km is defined else 0 }}">
-      </div>
-    </div>
-    <p style="font-size:0.85rem;color:#78716C;margin-bottom:0.75rem">Fee = base + (distance × per km). Set free-within km to 0 to always charge base.</p>
+    <p><strong>Delivery boundary:</strong> Urlabari Municipality, Morang only.</p>
+    <p><strong>Restaurant coordinates:</strong> 26.665561083477854, 87.63835247486199</p>
+    <p><strong>Delivery charges:</strong> 0–5 km FREE; above 5 km inside Urlabari Municipality NPR 100.</p>
+    <p style="font-size:0.85rem;color:#78716C;margin-top:0.5rem">Customer GPS is checked against the municipal boundary. Addresses outside the boundary are rejected even if they are within 5 km.</p>
     <div class="form-group">
-      <label>Areas you deliver to (text)</label>
-      <textarea name="delivery_areas_text" rows="2" placeholder="Urlabari bazaar, Pathari, Belbari…">{{ settings.delivery_areas_text if settings and settings.delivery_areas_text else '' }}</textarea>
+      <label>Delivery area notes (optional)</label>
+      <textarea name="delivery_areas_text" rows="2" placeholder="Delivery available throughout Urlabari Municipality">{{ settings.delivery_areas_text if settings and settings.delivery_areas_text else 'Urlabari Municipality, Morang' }}</textarea>
     </div>
-    <p style="font-size:0.85rem;color:#78716C">Customers must turn on GPS. Orders outside the radius are blocked. Default center ≈ Urlabari.</p>
   </div>
 
   <h2 style="margin:1.5rem 0 1rem;color:#7B2D26">Download App – Google Play Store</h2>
