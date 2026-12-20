@@ -86,6 +86,21 @@
     var btn=document.getElementById('enable-admin-push'), state=document.getElementById('admin-push-state');
     if(!btn||!state)return;
     function decode(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+    // Restore the server-side association whenever the installed Admin app is opened.
+    // Closing/swiping away the PWA must not require the user to subscribe again.
+    (async function restoreAdminSubscription(){
+      try{
+        if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return;
+        if(Notification.permission!=='granted')return;
+        var reg=await navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'});
+        var sub=await reg.pushManager.getSubscription();
+        if(!sub){state.textContent='Notifications allowed. Tap Enable order alerts to reconnect this device.';return;}
+        var response=await fetch('/api/push/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});
+        if(!response.ok)throw Error('Could not restore this device subscription.');
+        state.textContent='Order alerts ready ✓';
+        btn.textContent='🔔 Alerts enabled';
+      }catch(err){state.textContent='Alert reconnect needed: '+(err.message||'open Enable order alerts');}
+    })();
     btn.addEventListener('click',async function(){
       if(window.MeghaSound)window.MeghaSound.unlock();
       btn.disabled=true;state.textContent='Enabling…';
