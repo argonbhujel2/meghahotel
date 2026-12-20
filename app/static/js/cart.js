@@ -232,6 +232,8 @@
     btn.disabled = true;
     btn.textContent = "Placing order…";
 
+    var customerPushSubscription = null;
+    try { customerPushSubscription = JSON.parse(localStorage.getItem("megha-push-subscription") || "null"); } catch (_) {}
     try {
       var res = await fetch("/orders/submit", {
         method: "POST",
@@ -247,6 +249,7 @@
           customer_name: name || null,
           customer_phone: phone || null,
           customer_email: email,
+          push_subscription: customerPushSubscription,
           delivery_address: (document.getElementById("delivery-address") || {}).value || null,
           delivery_notes: (document.getElementById("delivery-notes") || {}).value || null,
           delivery_fee_paisa: parseInt((document.getElementById("delivery-fee-paisa")||{}).value||"0",10)||0,
