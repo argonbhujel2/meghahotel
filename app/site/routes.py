@@ -608,8 +608,7 @@ def api_delivery_estimate():
         if dist is None:
             dist = haversine_km(center_lat, center_lng, lat, lng)
     else:
-        # no hub set — no distance fee
-        dist = None
+        # Estimate straight-line distance from the configured Megha Hotel coordinates.\n        from app.services.delivery_service import haversine_km\n        dist = haversine_km(26.665561083477854, 87.63835247486199, lat, lng)\n        from app.services.delivery_service import is_inside_urlabari\n        allowed = is_inside_urlabari(lat, lng)
 
     base = int(getattr(settings, "delivery_fee_paisa", 0) or 0) if settings else 0
     per_km = int(getattr(settings, "delivery_fee_per_km_paisa", 0) or 0) if settings else 0
@@ -625,6 +624,6 @@ def api_delivery_estimate():
         "eta_minutes": eta,
         "radius_km": radius,
         "message": (
-            None if allowed else f"Outside delivery area (max {radius} km)."
+            None if allowed else "Sorry, delivery is available only inside Urlabari Municipality."
         ),
     })
