@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from flask import (
     Blueprint, render_template, redirect, url_for, flash, request,
     jsonify, send_file, current_app,
@@ -27,6 +28,18 @@ import json
 admin_bp = Blueprint("admin", __name__)
 
 
+NEPAL_TZ = ZoneInfo("Asia/Kathmandu")
+
+
+def nepal_time(value):
+    """Display database UTC timestamps in Nepal time (UTC+05:45)."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(NEPAL_TZ)
+
+
 @admin_bp.before_request
 def require_login():
     if not current_user.is_authenticated:
@@ -38,8 +51,9 @@ def require_login():
 @role_required("super_admin", "manager", "cashier")
 def dashboard():
     db = get_session()
-    today = datetime.now(timezone.utc).date()
-    today_start = datetime(today.year, today.month, today.day, tzinfo=timezone.utc)
+    today = datetime.now(NEPAL_TZ).date()
+    local_midnight = datetime(today.year, today.month, today.day, tzinfo=NEPAL_TZ)
+    today_start = local_midnight.astimezone(timezone.utc).replace(tzinfo=None)
 
     total_orders_today = db.query(Order).filter(Order.created_at >= today_start).count()
     pending_orders = db.query(Order).filter(Order.status == "placed").count()
@@ -91,6 +105,7 @@ def dashboard():
         recent_reservations=recent_reservations,
         popular=popular,
         format_price=format_price,
+        nepal_time=nepal_time,
     )
 
 
@@ -329,7 +344,7 @@ def orders_list():
     order_count = db.query(Order).count()
     for o in orders:
         _ = o.table
-    return render_template("admin/orders.html", orders=orders, order_count=order_count, status_filter=status, format_price=format_price)
+    return render_template("admin/orders.html", orders=orders, order_count=order_count, status_filter=status, format_price=format_price, nepal_time=nepal_time)
 
 
 @admin_bp.route("/orders/clear-all", methods=["POST"])
@@ -389,6 +404,7 @@ def order_detail(order_id):
         format_price=format_price,
         next_statuses=next_statuses,
         riders=riders,
+        nepal_time=nepal_time,
     )
 
 
