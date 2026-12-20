@@ -138,7 +138,7 @@ def init_db(app=None):
         MenuItemAddon, TableQRToken, OrderItem, OrderItemAddon,
         OrderStatusHistory, OrderIdempotencyKey, ReservationStatusHistory,
         BlockedReservationSlot,
-        Rider,
+        Rider, PushSubscription,
     )
 
     engine = get_engine()
