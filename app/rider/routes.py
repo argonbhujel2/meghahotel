@@ -10,6 +10,7 @@ from sqlalchemy.orm import joinedload
 from app.models.base import get_session
 from app.models.rider import Rider
 from app.models.order import Order
+from app.models.settings import RestaurantSettings
 from app.extensions import csrf
 
 rider_bp = Blueprint("rider", __name__, url_prefix="/rider")
@@ -38,6 +39,18 @@ def current_rider(db):
     if not rid:
         return None
     return db.get(Rider, rid)
+
+
+def get_restaurant_map_origin(db):
+    """Return configured Megha Hotel map coordinates/address for rider directions."""
+    settings = db.query(RestaurantSettings).first()
+    if not settings:
+        return None
+    if settings.map_lat is not None and settings.map_lng is not None:
+        return {"lat": settings.map_lat, "lng": settings.map_lng, "label": settings.name or "Megha Hotel"}
+    if settings.address:
+        return {"lat": None, "lng": None, "label": settings.address}
+    return None
 
 
 @rider_bp.route("/login", methods=["GET", "POST"])
@@ -92,7 +105,6 @@ def dashboard():
         .order_by(Order.created_at.desc())
         .all()
     )
-    # Filter in python for delivery_status null or not delivered
     active = [
         o for o in active
         if (o.delivery_status or "pending_pickup") != "delivered"
@@ -112,6 +124,7 @@ def dashboard():
         rider=rider,
         orders=active,
         history=history,
+        restaurant_origin=get_restaurant_map_origin(db),
     )
 
 
@@ -130,7 +143,12 @@ def order_detail(order_id):
         flash("Order not found or not assigned to you.", "error")
         return redirect(url_for("rider.dashboard"))
     _ = list(order.items)
-    return render_template("rider/order_detail.html", rider=rider, order=order)
+    return render_template(
+        "rider/order_detail.html",
+        rider=rider,
+        order=order,
+        restaurant_origin=get_restaurant_map_origin(db),
+    )
 
 
 @rider_bp.route("/orders/<int:order_id>/status", methods=["POST"])
@@ -151,7 +169,6 @@ def order_status(order_id):
         return redirect(url_for("rider.order_detail", order_id=order_id))
 
     order.delivery_status = new_ds
-    # Mirror kitchen-ish statuses when useful
     if new_ds == "picked_up" and order.status in ("ready", "served", "accepted", "preparing"):
         pass
     if new_ds == "delivered":
