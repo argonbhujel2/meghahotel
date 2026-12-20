@@ -154,7 +154,7 @@
   <script>
   (function(){
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/static/rider-sw.js').catch(function(){});
+      navigator.serviceWorker.register('/rider/sw.js', {scope: '/rider/'}).catch(function(){});
     }
 
     var pb=document.getElementById('enable-rider-push'),ps=document.getElementById('rider-push-state');
