@@ -21,13 +21,13 @@
   <tbody>
     {% for o in orders %}
     <tr>
-      <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">{{ o.order_number }}</a></td>
-      <td>{{ o.order_type }}</td>
-      <td>{{ o.table.table_number if o.table else '—' }}</td>
-      <td><span class="status-badge status-{{ o.status }}">{{ o.status }}</span></td>
-      <td>{{ o.payment_status }}</td>
-      <td>{{ format_price(o.total_paisa) }}</td>
-      <td>{{ nepal_time(o.created_at).strftime('%d %b %Y, %I:%M %p') if o.created_at else '' }}</td>
+      <td data-label="Order"><a href="{{ url_for('admin.order_detail', order_id=o.id) }}">{{ o.order_number }}</a></td>
+      <td data-label="Type">{{ o.order_type }}</td>
+      <td data-label="Table">{{ o.table.table_number if o.table else '—' }}</td>
+      <td data-label="Status"><span class="status-badge status-{{ o.status }}">{{ o.status }}</span></td>
+      <td data-label="Payment">{{ o.payment_status }}</td>
+      <td data-label="Total">{{ format_price(o.total_paisa) }}</td>
+      <td data-label="Time">{{ nepal_time(o.created_at).strftime('%d %b %Y, %I:%M %p') if o.created_at else '' }}</td>
     </tr>
     {% else %}
     <tr><td colspan="7" style="text-align:center;color:#6B5344">No orders</td></tr>
