@@ -213,3 +213,33 @@
   .admin-table-wrap > .admin-table tbody tr td[colspan] { display:block; text-align:center; }
   .admin-table-wrap > .admin-table tbody tr td[colspan]::before { content:none; }
 }
+
+
+/* Admin order detail: phone-first layout */
+@media (max-width: 600px) {
+  .admin-content .panel { min-width:0; overflow:hidden; }
+  .admin-content .panel > div:first-child { min-width:0; }
+  .admin-content .order-action-form { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:.8rem !important; align-items:stretch !important; }
+  .admin-content .order-action-form .form-group { width:100%; min-width:0 !important; }
+  .admin-content .order-action-form input,
+  .admin-content .order-action-form select,
+  .admin-content .order-action-form button { width:100%; min-width:0; }
+  .admin-content .order-action-form label { min-width:0; }
+  .admin-content .order-items-wrap { overflow:visible; }
+  .admin-content .order-items-table { display:block; min-width:0; width:100%; background:transparent; box-shadow:none; overflow:visible; }
+  .admin-content .order-items-table thead { display:none; }
+  .admin-content .order-items-table tbody { display:grid; gap:.7rem; }
+  .admin-content .order-items-table tbody tr { display:block; padding:.55rem .8rem; border:1px solid #eee4da; border-radius:10px; background:#fff; }
+  .admin-content .order-items-table tbody td { display:flex; justify-content:space-between; align-items:flex-start; gap:.7rem; padding:.55rem 0; white-space:normal; overflow-wrap:anywhere; font-size:.84rem; text-align:right; }
+  .admin-content .order-items-table tbody td:first-child { display:block; text-align:left; font-weight:650; }
+  .admin-content .order-items-table tbody td:not(:first-child)::before { color:#806c5e; font-size:.7rem; font-weight:700; text-transform:uppercase; }
+  .admin-content .order-items-table tbody td:nth-child(2)::before { content:'Qty'; }
+  .admin-content .order-items-table tbody td:nth-child(3)::before { content:'Unit price'; }
+  .admin-content .order-items-table tbody td:nth-child(4)::before { content:'Total'; }
+  .admin-content .order-items-table tbody td:first-child small { font-weight:400; }
+  .admin-content .panel form:not(.order-action-form) { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:.75rem !important; }
+  .admin-content .panel form:not(.order-action-form) .form-group { width:100%; min-width:0 !important; }
+  .admin-content .panel form:not(.order-action-form) input,
+  .admin-content .panel form:not(.order-action-form) select,
+  .admin-content .panel form:not(.order-action-form) button { width:100%; min-width:0; }
+}
