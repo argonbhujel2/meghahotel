@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from functools import wraps
 from flask import (
     Blueprint, render_template, request, redirect, url_for, flash,
-    session, jsonify,
+    session, jsonify, current_app, send_from_directory,
 )
 from sqlalchemy.orm import joinedload
 
@@ -22,6 +22,15 @@ def rider_login_required(f):
             return redirect(url_for("rider.login", next=request.path))
         return f(*args, **kwargs)
     return wrapped
+
+
+@rider_bp.get("/sw.js")
+def rider_service_worker():
+    """Rider-only worker scope prevents collision with the public/admin worker."""
+    response = send_from_directory(current_app.static_folder, "rider-sw.js", mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/rider/"
+    return response
 
 
 def current_rider(db):
@@ -159,7 +168,7 @@ def order_status(order_id):
             labels = {"picked_up": "Rider picked up your order", "on_the_way": "Your order is on the way", "nearby": "Your rider is nearby", "delivered": "Your order has been delivered"}
             notify_customer(db, order, labels.get(new_ds, "Delivery update"), f"{order.order_number} · {labels.get(new_ds, new_ds)}", f"delivery-{order.id}-{new_ds}")
         except Exception:
-            pass
+            current_app.logger.exception("Could not send customer delivery push for order %s", order.order_number)
     flash(f"Status updated: {new_ds}", "success")
     return redirect(url_for("rider.order_detail", order_id=order_id))
 
