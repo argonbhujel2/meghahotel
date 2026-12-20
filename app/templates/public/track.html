@@ -74,13 +74,13 @@
         {% if order.order_type == 'delivery' %}
     <div class="panel" id="live-map-panel" style="padding:0;overflow:hidden;margin-bottom:1.5rem">
       <iframe id="google-track-map" title="Live delivery location on Google Maps"
-        src="https://maps.google.com/maps?q={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% elif order.delivery_address %}{{ order.delivery_address|urlencode }}{% else %}Megha Hotel Nepal{% endif %}&z=15&output=embed"
+        src="https://www.google.com/maps?q={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% elif order.delivery_address %}{{ order.delivery_address|urlencode }}{% else %}Megha Hotel Nepal{% endif %}&z=15&output=embed"
         width="100%" height="300" style="border:0;display:block;background:#e8e4dc"
         loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       <p id="map-legend" style="padding:0.75rem 1rem;font-size:0.85rem;color:var(--text-muted);margin:0">Google Maps · Live rider location updates</p>
       <div style="padding:0 1rem 1rem">
         <a id="google-route-link" class="btn btn-primary btn-sm" target="_blank" rel="noopener"
-          href="https://www.google.com/maps/dir/?api=1&destination={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% else %}{{ order.delivery_address|urlencode }}{% endif %}">🗺️ Open route in Google Maps</a>
+          href="https://www.google.com/maps/dir/?api=1&origin=Current%20Location&destination={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% else %}{{ order.delivery_address|urlencode }}{% endif %}">🗺️ Open route in Google Maps</a>
       </div>
     </div>
     <script>
@@ -104,9 +104,9 @@
           var active=!!PICKED[d.delivery_status||'pending_pickup'];
           var hasGPS=active&&d.rider&&d.rider.lat!=null&&d.rider.lng!=null;
           var center=hasGPS?d.rider.lat+','+d.rider.lng:(customerLat!=null&&customerLng!=null?customerLat+','+customerLng:'');
-          if(center&&center!==lastCenter){frame.src='https://maps.google.com/maps?q='+encodeURIComponent(center)+'&z=16&output=embed';lastCenter=center;}
+          if(center&&center!==lastCenter){frame.src='https://www.google.com/maps?q='+encodeURIComponent(center)+'&z=16&output=embed';lastCenter=center;}
           if(hasGPS&&customerLat!=null&&customerLng!=null){
-            route.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(d.rider.lat+','+d.rider.lng)+'&destination='+encodeURIComponent(customerLat+','+customerLng);
+            route.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(d.rider.lat+','+d.rider.lng)+'&destination='+encodeURIComponent(customerLat+','+customerLng)+'&travelmode=driving';
             legend.textContent='🛵 '+(d.rider.name||'Rider')+' live location · Google Maps';
           }else if(active){legend.textContent='Rider picked up — waiting for GPS location.';}
           else{legend.textContent='📍 Your delivery location · Rider location appears after pickup.';}
