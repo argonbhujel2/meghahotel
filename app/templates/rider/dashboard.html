@@ -117,7 +117,7 @@
     {% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}
     {% endwith %}
 
-    <div class="loc-bar">
+    <div class="loc-bar"><button type="button" class="btn-gps" id="enable-rider-push" style="margin-bottom:.6rem">🔔 Enable delivery alerts</button><p id="rider-push-state" style="margin:0 0 .6rem;text-align:center;font-size:.85rem;color:#78716C"></p>
       <button type="button" class="btn-gps" id="btn-gps">📍 Share my live location</button>
       <p id="gps-st" style="color:#78716C;margin:0.5rem 0 0;font-size:0.85rem;text-align:center"></p>
       <p style="margin-top:0.35rem;font-size:0.78rem;color:#A8A29E;text-align:center">Customers see you on the order track map</p>
@@ -152,9 +152,21 @@
   <script>
   (function(){
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/static/rider-sw.js', { scope: '/rider/' }).catch(function(){});
+      navigator.serviceWorker.register('/static/rider-sw.js').catch(function(){});
     }
-    var btn = document.getElementById('btn-gps');
+
+    var pb=document.getElementById('enable-rider-push'),ps=document.getElementById('rider-push-state');
+    function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+    if(pb)pb.addEventListener('click',async function(){pb.disabled=true;ps.textContent='Enabling…';try{
+      if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
+      if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
+      var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
+      var reg=await navigator.serviceWorker.register('/static/rider-sw.js');var sub=await reg.pushManager.getSubscription();
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
+      var r=await fetch('/api/push/rider',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
+      ps.textContent='Delivery alerts enabled ✓';pb.textContent='🔔 Alerts enabled';
+    }catch(e){ps.textContent=e.message;pb.disabled=false;}});
+\n    var btn = document.getElementById('btn-gps');
     var st = document.getElementById('gps-st');
     var watchId = null;
     function send(lat, lng) {
