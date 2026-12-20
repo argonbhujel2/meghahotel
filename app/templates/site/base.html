@@ -40,7 +40,7 @@
         <img src="{{ restaurant_logo }}" alt="{{ restaurant.name }}" class="nav-logo">
         <span>{{ restaurant.name if restaurant else 'Megha Hotel' }}</span>
       </a>
-      <button class="nav-toggle" aria-label="Menu" type="button"><span></span><span></span><span></span></button>
+      <button class="nav-toggle" aria-label="Menu" type="button"><span class="nav-toggle-icon" aria-hidden="true">☰</span></button>
       <ul class="nav-links">
         <li><a href="{{ url_for('public.index') }}">Home</a></li>
         <li><a href="{{ url_for('public.menu') }}">Menu</a></li>
