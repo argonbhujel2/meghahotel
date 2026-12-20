@@ -148,7 +148,7 @@
     <li style="padding:0.4rem 0;border-bottom:1px solid #e8d5c4">
       <strong>{{ h.status }}</strong>
       <span style="color:#6B5344;font-size:0.85rem">
-        · {{ h.created_at.strftime('%d %b %H:%M') if h.created_at else '' }}
+        · {{ nepal_time(h.created_at).strftime('%d %b %Y, %I:%M %p') if h.created_at else '' }}
         {% if h.note %} · {{ h.note }}{% endif %}
       </span>
     </li>
