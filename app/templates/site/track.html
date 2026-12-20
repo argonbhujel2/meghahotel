@@ -63,112 +63,48 @@
 
     
 
-    {% if order.order_type == 'delivery' %}
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        {% if order.order_type == 'delivery' %}
     <div class="panel" id="live-map-panel" style="padding:0;overflow:hidden;margin-bottom:1.5rem">
-      <div id="track-map" style="height:300px;width:100%;background:#e8e4dc"></div>
-      <p id="map-legend" style="padding:0.75rem 1rem;font-size:0.85rem;color:var(--text-muted);margin:0">
-        {% set ds = order.delivery_status or 'pending_pickup' %}
-        {% if ds in ['picked_up', 'on_the_way', 'nearby', 'delivered'] %}
-        📍 Your location · 🛵 Rider live on map
-        {% else %}
-        Map will show the rider after they pick up your order.
-        {% endif %}
-      </p>
+      <iframe id="google-track-map" title="Live delivery location on Google Maps"
+        src="https://maps.google.com/maps?q={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% elif order.delivery_address %}{{ order.delivery_address|urlencode }}{% else %}Megha Hotel Nepal{% endif %}&z=15&output=embed"
+        width="100%" height="300" style="border:0;display:block;background:#e8e4dc"
+        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <p id="map-legend" style="padding:0.75rem 1rem;font-size:0.85rem;color:var(--text-muted);margin:0">Google Maps · Live rider location updates</p>
+      <div style="padding:0 1rem 1rem">
+        <a id="google-route-link" class="btn btn-primary btn-sm" target="_blank" rel="noopener"
+          href="https://www.google.com/maps/dir/?api=1&destination={% if order.customer_lat is not none and order.customer_lng is not none %}{{ order.customer_lat }},{{ order.customer_lng }}{% else %}{{ order.delivery_address|urlencode }}{% endif %}">🗺️ Open route in Google Maps</a>
+      </div>
     </div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
     (function(){
       var TOKEN = {{ order.tracking_token | tojson }};
       var customerLat = {{ order.customer_lat if order.customer_lat is not none else 'null' }};
       var customerLng = {{ order.customer_lng if order.customer_lng is not none else 'null' }};
-      var PICKED_STATUSES = {picked_up:1, on_the_way:1, nearby:1, delivered:1};
-
-      var mapEl = document.getElementById('track-map');
-      if (!mapEl || typeof L === 'undefined') return;
-
-      var center = [customerLat || 26.663, customerLng || 87.590];
-      var map = L.map('track-map').setView(center, 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(map);
-
-      var youIcon = L.divIcon({
-        className: '',
-        html: '<div style="background:#7B2D26;color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">📍</div>',
-        iconSize: [28, 28], iconAnchor: [14, 14]
-      });
-      var riderIcon = L.divIcon({
-        className: '',
-        html: '<div style="background:#C4A35A;color:#1C1917;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">🛵</div>',
-        iconSize: [32, 32], iconAnchor: [16, 16]
-      });
-
-      var youMarker = null, riderMarker = null, line = null;
-      if (customerLat && customerLng) {
-        youMarker = L.marker([customerLat, customerLng], {icon: youIcon})
-          .addTo(map).bindPopup('Your delivery location');
+      var PICKED = {picked_up:1,on_the_way:1,nearby:1,delivered:1};
+      var frame=document.getElementById('google-track-map'), route=document.getElementById('google-route-link');
+      var legend=document.getElementById('map-legend'), lastCenter='';
+      function refresh(){
+        fetch('/api/track/'+encodeURIComponent(TOKEN)+'/delivery').then(function(r){return r.json();}).then(function(d){
+          if(d.error)return;
+          var status=document.getElementById('delivery-status');
+          if(status&&d.delivery_status)status.textContent=d.delivery_status;
+          var ri=document.getElementById('rider-info');
+          if(ri&&d.rider){
+            var phone=d.rider.phone?'<a href="tel:'+d.rider.phone+'">'+d.rider.phone+'</a>':'';
+            ri.innerHTML='<div style="display:flex;gap:1rem;align-items:center">'+(d.rider.photo_url?'<img src="'+d.rider.photo_url+'" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">':'')+'<div><strong>'+(d.rider.name||'Rider')+'</strong><p style="font-size:.9rem;color:var(--text-muted)">'+(d.rider.vehicle_type||'Rider')+(phone?' · '+phone:'')+'</p></div></div>';
+          }
+          var active=!!PICKED[d.delivery_status||'pending_pickup'];
+          var hasGPS=active&&d.rider&&d.rider.lat!=null&&d.rider.lng!=null;
+          var center=hasGPS?d.rider.lat+','+d.rider.lng:(customerLat!=null&&customerLng!=null?customerLat+','+customerLng:'');
+          if(center&&center!==lastCenter){frame.src='https://maps.google.com/maps?q='+encodeURIComponent(center)+'&z=16&output=embed';lastCenter=center;}
+          if(hasGPS&&customerLat!=null&&customerLng!=null){
+            route.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(d.rider.lat+','+d.rider.lng)+'&destination='+encodeURIComponent(customerLat+','+customerLng);
+            legend.textContent='🛵 '+(d.rider.name||'Rider')+' live location · Google Maps';
+          }else if(active){legend.textContent='Rider picked up — waiting for GPS location.';}
+          else{legend.textContent='📍 Your delivery location · Rider location appears after pickup.';}
+        }).catch(function(){});
       }
-
-      function setLegend(text) {
-        var el = document.getElementById('map-legend');
-        if (el) el.textContent = text;
-      }
-
-      function refresh() {
-        fetch('/api/track/' + encodeURIComponent(TOKEN) + '/delivery')
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            if (d.error) return;
-            var st = document.getElementById('delivery-status');
-            if (st && d.delivery_status) st.textContent = d.delivery_status;
-
-            // Update rider card
-            var ri = document.getElementById('rider-info');
-            if (ri && d.rider) {
-              var phone = d.rider.phone ? '<a href="tel:' + d.rider.phone + '">' + d.rider.phone + '</a>' : '';
-              ri.innerHTML = '<div style="display:flex;gap:1rem;align-items:center">' +
-                (d.rider.photo_url ? '<img src="' + d.rider.photo_url + '" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover">' : '') +
-                '<div><strong>' + (d.rider.name || 'Rider') + '</strong>' +
-                '<p style="font-size:0.9rem;color:var(--text-muted)">' + (d.rider.vehicle_type || 'Rider') +
-                (phone ? ' · ' + phone : '') + '</p></div></div>';
-            }
-
-            var ds = d.delivery_status || 'pending_pickup';
-            var showRider = !!PICKED_STATUSES[ds];
-
-            if (!showRider) {
-              if (riderMarker) { map.removeLayer(riderMarker); riderMarker = null; }
-              if (line) { map.removeLayer(line); line = null; }
-              setLegend('Waiting for pickup — rider appears on map after they pick up your order.');
-              return;
-            }
-
-            if (d.rider && d.rider.lat != null && d.rider.lng != null) {
-              var rl = [d.rider.lat, d.rider.lng];
-              if (riderMarker) riderMarker.setLatLng(rl);
-              else riderMarker = L.marker(rl, {icon: riderIcon})
-                .addTo(map).bindPopup('🛵 ' + (d.rider.name || 'Rider') + ' — on the way');
-              if (customerLat && customerLng) {
-                if (line) map.removeLayer(line);
-                line = L.polyline([rl, [customerLat, customerLng]], {
-                  color: '#7B2D26', weight: 4, opacity: 0.85, dashArray: '6 8'
-                }).addTo(map);
-                map.fitBounds(line.getBounds(), {padding: [40, 40]});
-              } else {
-                map.setView(rl, 15);
-              }
-              setLegend('📍 You · 🛵 ' + (d.rider.name || 'Rider') + ' — live (updates every few seconds)');
-            } else {
-              setLegend('Rider picked up — waiting for their GPS. Ask rider to share location in the rider app.');
-            }
-          })
-          .catch(function(){});
-      }
-      refresh();
-      setInterval(refresh, 5000);
-      setTimeout(function(){ map.invalidateSize(); }, 200);
+      refresh();setInterval(refresh,5000);
     })();
     </script>
     {% endif %}
