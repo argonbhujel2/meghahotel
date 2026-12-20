@@ -47,7 +47,8 @@
       <button type="button" id="enable-order-push" class="btn btn-primary btn-sm">🔔 Enable order notifications</button>
       <span id="order-push-state" role="status" style="font-size:.85rem;margin-left:.5rem"></span>
     </div>
-\n    <div class="panel" style="background:var(--surface);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem">
+
+    <div class="panel" style="background:var(--surface);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.5rem">
       <p style="margin-bottom:0.5rem">Status: <strong id="order-status">{{ labels.get(order.status, order.status) }}</strong></p>
       <p style="color:var(--text-muted);font-size:0.9rem">
         {{ order.created_at.strftime('%d %b %Y, %I:%M %p') if order.created_at else '' }}
