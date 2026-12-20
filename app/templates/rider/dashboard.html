@@ -137,7 +137,7 @@
       </p>
       {% if o.customer_name %}<p style="margin:.35rem 0 0"><strong>Customer:</strong> {{ o.customer_name }}</p>{% endif %}
       {% if o.delivery_address %}<p style="margin-top:0.45rem"><strong>📍 Delivery:</strong> {{ o.delivery_address }}</p>{% endif %}
-      {% if o.customer_lat is not none and o.customer_lng is not none %}<p style="margin:.45rem 0 0"><button type="button" class="rider-map-route" data-lat="{{ o.customer_lat }}" data-lng="{{ o.customer_lng }}" style="padding:0;border:0;background:none;color:#7B2D26;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer">🗺️ Navigate to customer location</button></p>{% endif %}
+      {% if o.customer_lat is not none and o.customer_lng is not none %}<p style="margin:.45rem 0 0"><button type="button" class="rider-map-route" data-lat="{{ o.customer_lat }}" data-lng="{{ o.customer_lng }}" data-origin-lat="{{ restaurant_origin.lat if restaurant_origin and restaurant_origin.lat is not none else '' }}" data-origin-lng="{{ restaurant_origin.lng if restaurant_origin and restaurant_origin.lng is not none else '' }}" data-origin-address="{{ restaurant_origin.label if restaurant_origin and not (restaurant_origin.lat is not none and restaurant_origin.lng is not none) else '' }}" style="padding:0;border:0;background:none;color:#7B2D26;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer">🗺️ Navigate to customer location</button></p>{% endif %}
       {% if o.customer_phone %}<p style="margin:0.25rem 0 0"><a href="tel:{{ o.customer_phone }}" style="color:#7B2D26;font-weight:600">📞 {{ o.customer_phone }}</a></p>{% endif %}
       <div class="r-actions">
         <a class="btn btn-primary btn-sm" href="{{ url_for('rider.order_detail', order_id=o.id) }}" style="background:#7B2D26;color:#fff">Open order</a>
@@ -202,26 +202,20 @@
     var refreshBtn = document.getElementById('refresh-deliveries');
     if (refreshBtn) refreshBtn.addEventListener('click', function(){ refreshDeliveries(refreshBtn); });
 
-    // Open a real Google Maps pin for the customer; build directions with the rider's live GPS origin.
+    // All rider directions start at Megha Hotel (pickup), then go to the customer.
     document.querySelectorAll('.rider-map-route').forEach(function(button){
       button.addEventListener('click',function(){
         var lat=button.dataset.lat, lng=button.dataset.lng;
-        if(!navigator.geolocation){ alert('This device cannot read GPS location. Please enable Location Services.'); return; }
-        var oldText=button.textContent;
-        button.disabled=true; button.textContent='Getting your GPS location…';
-        navigator.geolocation.getCurrentPosition(function(pos){
-          var origin=pos.coords.latitude+','+pos.coords.longitude;
-          var destination=lat+','+lng;
-          var url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving';
-          window.location.assign(url);
-        },function(error){
-          button.disabled=false; button.textContent=oldText;
-          var message='Could not get your current GPS location. ';
-          if(error.code===1) message+='Allow Location access for Megha Hotel in iPhone Settings, then try again.';
-          else if(error.code===2) message+='Turn on Location Services and try again.';
-          else message+='GPS timed out. Move to an open area and try again.';
-          alert(message);
-        },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+        var origin=(button.dataset.originLat && button.dataset.originLng)
+          ? button.dataset.originLat+','+button.dataset.originLng
+          : button.dataset.originAddress;
+        if(!origin){
+          alert('Megha Hotel map location is not configured. Please set the hotel map pin in Admin > Settings.');
+          return;
+        }
+        var destination=lat+','+lng;
+        var url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving';
+        window.location.href=url;
       });
     });
 
