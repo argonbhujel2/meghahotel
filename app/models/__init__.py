@@ -8,6 +8,7 @@ from app.models.reservation import Reservation, ReservationStatusHistory, Blocke
 from app.models.payment import Payment
 from app.models.wifi import WifiSettings
 from app.models.audit import AuditLog
+from app.models.push_subscription import PushSubscription
 
 __all__ = [
     "Base",
@@ -42,6 +43,7 @@ __all__ = [
     "Payment",
     "WifiSettings",
     "AuditLog",
+    "PushSubscription",
 ]
 
 from app.models.rider import Rider  # noqa: F401
