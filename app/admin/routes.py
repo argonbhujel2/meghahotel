@@ -7,7 +7,7 @@ from flask_login import current_user
 from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 from app.models.base import get_session
-from app.models.order import Order, OrderItem
+from app.models.order import Order, OrderItem, OrderIdempotencyKey
 from app.models.reservation import Reservation, ReservationStatusHistory
 from app.models.menu import MenuCategory, MenuItem
 from app.models.table import RestaurantTable, TableQRToken
@@ -329,6 +329,27 @@ def orders_list():
     for o in orders:
         _ = o.table
     return render_template("admin/orders.html", orders=orders, status_filter=status, format_price=format_price)
+
+
+@admin_bp.route("/orders/clear-all", methods=["POST"])
+@role_required("super_admin")
+def orders_clear_all():
+    """Permanently delete all orders and their dependent records."""
+    db = get_session()
+    try:
+        order_ids = [row[0] for row in db.query(Order.id).all()]
+        if order_ids:
+            db.query(OrderIdempotencyKey).filter(
+                OrderIdempotencyKey.order_id.in_(order_ids)
+            ).delete(synchronize_session=False)
+            for order in db.query(Order).all():
+                db.delete(order)
+        db.commit()
+        flash(f"All order history cleared ({len(order_ids)} orders deleted).", "success")
+    except Exception:
+        db.rollback()
+        flash("Could not clear order history. No changes were saved.", "error")
+    return redirect(url_for("admin.orders_list"))
 
 
 @admin_bp.route("/orders/<int:order_id>")
