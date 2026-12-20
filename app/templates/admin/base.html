@@ -46,6 +46,8 @@
         <h1>{% block page_title %}Admin{% endblock %}</h1>
         <div class="admin-topbar-right">
           <img src="{{ restaurant_logo }}" alt="" class="admin-top-logo">
+          <button type="button" class="btn btn-primary btn-sm" id="enable-admin-push">🔔 Enable order alerts</button>
+          <span id="admin-push-state" role="status" style="font-size:.8rem"></span>
           <span>{{ current_user.full_name if current_user.is_authenticated else '' }}</span>
           <a href="{{ url_for('auth.logout') }}" style="color:var(--accent)">Sign out</a>
         </div>
@@ -78,6 +80,32 @@
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(function(){});
     }
+  </script>
+  <script>
+  (function(){
+    var btn=document.getElementById('enable-admin-push'), state=document.getElementById('admin-push-state');
+    if(!btn||!state)return;
+    function decode(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+    btn.addEventListener('click',async function(){
+      if(window.MeghaSound)window.MeghaSound.unlock();
+      btn.disabled=true;state.textContent='Enabling…';
+      try{
+        if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push notifications are not supported in this browser.');
+        if(await Notification.requestPermission()!=='granted')throw Error('Please allow notifications in browser settings.');
+        var keyResponse=await fetch('/api/push/public-key',{cache:'no-store'});
+        var keyData=await keyResponse.json();
+        if(!keyResponse.ok||!keyData.publicKey)throw Error('VAPID public key is missing on the server.');
+        var reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+        await navigator.serviceWorker.ready;
+        var sub=await reg.pushManager.getSubscription();
+        if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(keyData.publicKey)});
+        var response=await fetch('/api/push/admin',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});
+        var result=await response.json();
+        if(!response.ok)throw Error(result.error||'Could not save admin notification subscription.');
+        state.textContent='Order alerts enabled ✓';btn.textContent='🔔 Alerts enabled';
+      }catch(err){state.textContent=err.message||'Notification setup failed.';btn.disabled=false;}
+    });
+  })();
   </script>
   {% block scripts %}{% endblock %}
 </body>
