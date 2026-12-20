@@ -1,6 +1,6 @@
 """Customer order submission, cancel, and staff manual orders."""
 import uuid
-from flask import Blueprint, request, jsonify, session as flask_session
+from flask import Blueprint, request, jsonify, session as flask_session, current_app
 from app.models.base import get_session
 from app.services.order_service import create_order, update_order_status, get_order_by_tracking
 from app.extensions import csrf
@@ -83,9 +83,10 @@ def submit_order():
         db.commit()
         try:
             from app.services.push_service import notify_admin_new_order
-            notify_admin_new_order(db, order)
+            delivered = notify_admin_new_order(db, order)
+            current_app.logger.info("New-order admin push for %s delivered to %s subscription(s)", order.order_number, delivered)
         except Exception:
-            pass
+            current_app.logger.exception("Could not send new-order admin push for %s", order.order_number)
         try:
             from app.services.email_service import notify_order_placed
             from app.models.settings import RestaurantSettings
