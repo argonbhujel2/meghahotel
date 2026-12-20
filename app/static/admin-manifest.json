@@ -1,0 +1,46 @@
+{
+  "id": "/admin-app",
+  "name": "Megha Hotel Admin",
+  "short_name": "Megha Admin",
+  "description": "Megha Hotel administration and order management",
+  "start_url": "/admin/dashboard?source=admin-pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#FAF7F2",
+  "theme_color": "#7B2D26",
+  "orientation": "portrait-primary",
+  "categories": [
+    "business",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
