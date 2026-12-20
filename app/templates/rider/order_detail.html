@@ -34,11 +34,10 @@
             width="100%" height="240" style="border:0;display:block" loading="lazy"
             referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         </div>
-        <p style="margin-top:0.6rem">
-          <a class="btn btn-primary btn-sm" target="_blank" rel="noopener"
-             href="https://www.google.com/maps/search/?api=1&query={{ order.customer_lat }},{{ order.customer_lng }}">
-            🗺️ Open customer in Google Maps
-          </a>
+        <p style="margin-top:0.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+             href="https://maps.google.com/?q={{ order.customer_lat }},{{ order.customer_lng }}">🗺️ Open customer in Google Maps</a>
+          <button type="button" class="rider-map-route btn btn-primary btn-sm" data-lat="{{ order.customer_lat }}" data-lng="{{ order.customer_lng }}">Navigate to customer</button>
         </p>
       </div>
       {% elif order.delivery_address %}
@@ -77,6 +76,24 @@
   <footer style="max-width:480px;margin:1rem auto;padding:1rem;text-align:center;color:#78716C;font-size:.82rem">Technology by <a href="https://uucc.org.np" target="_blank" rel="noopener" style="color:#7B2D26">UUCC — United Utility &amp; Computing Company</a></footer>
   <script src="{{ url_for('static', filename='js/megha-notification-sound.js') }}"></script>
   <script>
+    document.querySelectorAll('.rider-map-route').forEach(function(button){
+      button.addEventListener('click',function(){
+        var lat=button.dataset.lat,lng=button.dataset.lng;
+        var mapWindow=window.open('about:blank','_blank');
+        function openRoute(origin){
+          var url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng)+'&travelmode=driving';
+          if(origin) url+='&origin='+encodeURIComponent(origin);
+          if(mapWindow) mapWindow.location.replace(url); else window.location.href=url;
+        }
+        if(!navigator.geolocation){openRoute(null);return;}
+        navigator.geolocation.getCurrentPosition(function(pos){
+          openRoute(pos.coords.latitude+','+pos.coords.longitude);
+        },function(){
+          if(mapWindow) mapWindow.location.replace('https://maps.google.com/?q='+encodeURIComponent(lat+','+lng));
+          alert('Location access is needed for turn-by-turn navigation. Showing the customer pin instead.');
+        },{enableHighAccuracy:true,timeout:10000,maximumAge:15000});
+      });
+    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/rider/sw.js', {scope: '/rider/'}).catch(function(){});
     }
