@@ -58,6 +58,7 @@
         {% endwith %}
         {% block content %}{% endblock %}
       </div>
+      <footer style="padding:1rem 1.25rem;text-align:center;color:var(--text-muted);font-size:.82rem;border-top:1px solid var(--border)">Technology by <a href="https://uucc.org.np" target="_blank" rel="noopener">UUCC — United Utility &amp; Computing Company</a></footer>
     </div>
   </div>
 
@@ -69,6 +70,7 @@
     <a href="{{ url_for('admin.settings') }}">Settings</a>
   </nav>
 
+  <script src="{{ url_for('static', filename='js/megha-notification-sound.js') }}"></script>
   <script>
     document.getElementById('admin-menu-btn')?.addEventListener('click', function(){
       document.getElementById('admin-sidebar')?.classList.toggle('open');
