@@ -1,66 +1,7 @@
-const CACHE = "megha-hotel-v2";
-const PRECACHE = [
-  "/",
-  "/menu",
-  "/static/css/main.css",
-  "/static/js/main.js",
-  "/static/manifest.json",
-  "/static/icons/icon-192.png",
-  "/static/icons/icon-512.png",
-];
-
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (
-    url.pathname.startsWith("/admin") ||
-    url.pathname.startsWith("/orders") ||
-    url.pathname.startsWith("/api") ||
-    url.pathname.startsWith("/auth") ||
-    url.pathname.startsWith("/kitchen")
-  ) {
-    return;
-  }
-  // Cache-first for static assets
-  if (url.pathname.startsWith("/static/")) {
-    e.respondWith(
-      caches.match(e.request).then((cached) => {
-        const fetchPromise = fetch(e.request).then((res) => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, clone));
-          }
-          return res;
-        }).catch(() => cached);
-        return cached || fetchPromise;
-      })
-    );
-    return;
-  }
-  // Network-first for pages
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((r) => r || caches.match("/")))
-  );
-});
+const CACHE="megha-hotel-v3";
+const PRECACHE=["/","/menu","/static/css/main.css","/static/js/main.js","/static/manifest.json","/static/icons/icon-192.png","/static/icons/icon-512.png"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PRECACHE)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("push",e=>{let d={title:"Megha Hotel",body:"You have an update.",url:"/",tag:"megha-update"};try{if(e.data)d=Object.assign(d,e.data.json());}catch(_){}e.waitUntil(self.registration.showNotification(d.title,{body:d.body,icon:"/static/icons/icon-192.png",badge:"/static/icons/icon-192.png",tag:d.tag,renotify:true,vibrate:[180,80,180],data:{url:d.url||"/"}}));});
+self.addEventListener("notificationclick",e=>{e.notification.close();let u=new URL(e.notification.data&&e.notification.data.url||"/",self.location.origin).href;e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a){if(c.url===u)return c.focus();}return clients.openWindow(u);}));});
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;let u=new URL(e.request.url);if(["/admin","/orders","/api","/auth","/kitchen"].some(p=>u.pathname.startsWith(p)))return;if(u.pathname.startsWith("/static/")){e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(x=>x.put(e.request,r.clone()));return r;})));return;}e.respondWith(fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(x=>x.put(e.request,r.clone()));return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match("/"))));});
