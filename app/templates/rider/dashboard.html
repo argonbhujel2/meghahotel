@@ -137,7 +137,7 @@
       </p>
       {% if o.customer_name %}<p style="margin:.35rem 0 0"><strong>Customer:</strong> {{ o.customer_name }}</p>{% endif %}
       {% if o.delivery_address %}<p style="margin-top:0.45rem"><strong>📍 Delivery:</strong> {{ o.delivery_address }}</p>{% endif %}
-      {% if o.customer_lat is not none and o.customer_lng is not none %}<p style="margin:.45rem 0 0"><a href="https://www.google.com/maps/dir/?api=1&destination={{ o.customer_lat }},{{ o.customer_lng }}" target="_blank" rel="noopener" style="color:#7B2D26;font-weight:700">🗺️ Navigate to customer location</a></p>{% endif %}
+      {% if o.customer_lat is not none and o.customer_lng is not none %}<p style="margin:.45rem 0 0"><a href="https://www.google.com/maps/dir/?api=1&origin=Current%20Location&destination={{ o.customer_lat }},{{ o.customer_lng }}&travelmode=driving" target="_blank" rel="noopener" style="color:#7B2D26;font-weight:700">🗺️ Navigate to customer location</a></p>{% endif %}
       {% if o.customer_phone %}<p style="margin:0.25rem 0 0"><a href="tel:{{ o.customer_phone }}" style="color:#7B2D26;font-weight:600">📞 {{ o.customer_phone }}</a></p>{% endif %}
       <div class="r-actions">
         <a class="btn btn-primary btn-sm" href="{{ url_for('rider.order_detail', order_id=o.id) }}" style="background:#7B2D26;color:#fff">Open order</a>
