@@ -134,6 +134,7 @@ def order_status(order_id):
         flash("Order not found.", "error")
         return redirect(url_for("rider.dashboard"))
 
+    previous_ds = order.delivery_status or "pending_pickup"
     new_ds = (request.form.get("delivery_status") or "").strip()
     allowed = ["pending_pickup", "picked_up", "on_the_way", "nearby", "delivered"]
     if new_ds not in allowed:
@@ -152,7 +153,8 @@ def order_status(order_id):
         rider.is_available = False
 
     db.commit()
-    try:
+    if previous_ds != new_ds:
+      try:
         from app.services.push_service import notify_customer
         labels = {"picked_up": "Rider picked up your order", "on_the_way": "Your order is on the way", "nearby": "Your rider is nearby", "delivered": "Your order has been delivered"}
         notify_customer(db, order, labels.get(new_ds, "Delivery update"), f"{order.order_number} · {labels.get(new_ds, new_ds)}", f"delivery-{order.id}-{new_ds}")
