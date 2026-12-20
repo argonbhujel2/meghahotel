@@ -26,11 +26,26 @@
       {% if order.delivery_address %}<p style="margin-top:0.5rem"><strong>Address:</strong> {{ order.delivery_address }}</p>{% endif %}
       {% if order.customer_name %}<p><strong>Customer:</strong> {{ order.customer_name }}</p>{% endif %}
       {% if order.customer_phone %}<p><a class="btn btn-outline btn-sm" href="tel:{{ order.customer_phone }}">Call {{ order.customer_phone }}</a></p>{% endif %}
-      {% if order.customer_lat and order.customer_lng %}
+      {% if order.customer_lat is not none and order.customer_lng is not none %}
+      <div style="margin-top:0.75rem">
+        <div style="border-radius:12px;overflow:hidden;border:1px solid #E7E0D5;background:#F5F1EA">
+          <iframe title="Customer location in Google Maps"
+            src="https://maps.google.com/maps?q={{ order.customer_lat }},{{ order.customer_lng }}&z=16&output=embed"
+            width="100%" height="240" style="border:0;display:block" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+        <p style="margin-top:0.6rem">
+          <a class="btn btn-primary btn-sm" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/dir/?api=1&destination={{ order.customer_lat }},{{ order.customer_lng }}">
+            🗺️ Open customer in Google Maps
+          </a>
+        </p>
+      </div>
+      {% elif order.delivery_address %}
       <p style="margin-top:0.5rem">
-        <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
-           href="https://www.openstreetmap.org/?mlat={{ order.customer_lat }}&mlon={{ order.customer_lng }}#map=16/{{ order.customer_lat }}/{{ order.customer_lng }}">
-          Open customer on map
+        <a class="btn btn-primary btn-sm" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/search/?api=1&query={{ order.delivery_address|urlencode }}">
+          🗺️ Find address in Google Maps
         </a>
       </p>
       {% endif %}
