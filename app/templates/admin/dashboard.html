@@ -54,7 +54,7 @@
 <script>
 (function(){var b=document.getElementById('enable-admin-push'),s=document.getElementById('admin-push-state');if(!b)return;
 function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
-b.addEventListener('click',async function(){b.disabled=true;s.textContent='Enabling…';try{
+b.addEventListener('click',async function(){if(window.MeghaSound)window.MeghaSound.unlock();b.disabled=true;s.textContent='Enabling…';try{
 if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
 if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
 var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
