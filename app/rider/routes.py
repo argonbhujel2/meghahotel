@@ -154,12 +154,12 @@ def order_status(order_id):
 
     db.commit()
     if previous_ds != new_ds:
-      try:
-        from app.services.push_service import notify_customer
-        labels = {"picked_up": "Rider picked up your order", "on_the_way": "Your order is on the way", "nearby": "Your rider is nearby", "delivered": "Your order has been delivered"}
-        notify_customer(db, order, labels.get(new_ds, "Delivery update"), f"{order.order_number} · {labels.get(new_ds, new_ds)}", f"delivery-{order.id}-{new_ds}")
-    except Exception:
-        pass
+        try:
+            from app.services.push_service import notify_customer
+            labels = {"picked_up": "Rider picked up your order", "on_the_way": "Your order is on the way", "nearby": "Your rider is nearby", "delivered": "Your order has been delivered"}
+            notify_customer(db, order, labels.get(new_ds, "Delivery update"), f"{order.order_number} · {labels.get(new_ds, new_ds)}", f"delivery-{order.id}-{new_ds}")
+        except Exception:
+            pass
     flash(f"Status updated: {new_ds}", "success")
     return redirect(url_for("rider.order_detail", order_id=order_id))
 
