@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, scoped_session
 from sqlalchemy import DateTime
-
 from app.config import Config
 
 
@@ -65,16 +64,25 @@ def get_engine(echo=False):
         return _engine
 
     url = get_database_url()
-    connect_args = {"check_same_thread": False}
+    connect_args = {}
+    engine_options = {"echo": echo}
 
-    if not Config.USE_LOCAL_DB:
+    if Config.USE_LOCAL_DB:
+        connect_args["check_same_thread"] = False
+        engine_options["pool_pre_ping"] = True
+    else:
+        # libsql's Rust/PyO3 connection can panic when a pooled connection is
+        # reused/checked concurrently by overlapping Vercel serverless requests.
+        # NullPool gives each checkout its own connection and closes it at the
+        # end of the request instead of sharing a connection between requests.
+        from sqlalchemy.pool import NullPool
+        engine_options["poolclass"] = NullPool
         connect_args["auth_token"] = Config.TURSO_AUTH_TOKEN
 
     _engine = create_engine(
         url,
         connect_args=connect_args,
-        echo=echo,
-        pool_pre_ping=True,
+        **engine_options,
     )
 
     if Config.USE_LOCAL_DB or "libsql" in url or "sqlite" in url:
