@@ -82,6 +82,11 @@ def submit_order():
         )
         db.commit()
         try:
+            from app.services.push_service import notify_admin_new_order
+            notify_admin_new_order(db, order)
+        except Exception:
+            pass
+        try:
             from app.services.email_service import notify_order_placed
             from app.models.settings import RestaurantSettings
             settings = db.query(RestaurantSettings).first()
