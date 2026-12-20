@@ -63,7 +63,7 @@
   <script src="{{ url_for('static', filename='js/megha-notification-sound.js') }}"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/static/rider-sw.js').catch(function(){});
+      navigator.serviceWorker.register('/rider/sw.js', {scope: '/rider/'}).catch(function(){});
     }
   </script>
 </body>
