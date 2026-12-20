@@ -669,18 +669,13 @@ def settings():
 
         try:
             settings.delivery_enabled = bool(request.form.get("delivery_enabled"))
-            settings.delivery_radius_km = float(request.form.get("delivery_radius_km") or 5)
-            lat = request.form.get("delivery_center_lat")
-            lng = request.form.get("delivery_center_lng")
-            settings.delivery_center_lat = float(lat) if lat else None
-            settings.delivery_center_lng = float(lng) if lng else None
-            fee = float(request.form.get("delivery_fee_npr") or 0)
-            settings.delivery_fee_paisa = int(fee * 100)
-            try:
-                settings.delivery_fee_per_km_paisa = int(float(request.form.get("delivery_fee_per_km_npr") or 0) * 100)
-                settings.delivery_free_within_km = float(request.form.get("delivery_free_within_km") or 0)
-            except Exception:
-                pass
+            # Fixed Megha Hotel delivery policy; values are enforced server-side.
+            settings.delivery_radius_km = 5.0
+            settings.delivery_center_lat = 26.665561083477854
+            settings.delivery_center_lng = 87.63835247486199
+            settings.delivery_fee_paisa = 10000
+            settings.delivery_fee_per_km_paisa = 0
+            settings.delivery_free_within_km = 5.0
             settings.delivery_areas_text = (request.form.get("delivery_areas_text") or "").strip() or None
         except Exception:
             pass
