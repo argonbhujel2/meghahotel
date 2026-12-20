@@ -1,70 +1,6 @@
 {% extends "admin/base.html" %}
-{% block title %}Order {{ order.order_number }}
-{% if order.order_type == 'delivery' or riders is defined %}
-<div class="panel">
-  <h2>Delivery / Rider</h2>
-  <p style="margin-bottom:0.75rem">Type: <strong>{{ order.order_type }}</strong>
-    {% if order.delivery_address %}<br>Address: {{ order.delivery_address }}{% endif %}
-    {% if order.delivery_status %}<br>Delivery status: {{ order.delivery_status }}{% endif %}
-  </p>
-  <form method="post" action="{{ url_for('admin.assign_rider', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="form-group" style="margin:0">
-      <label>Assign rider</label>
-      <select name="rider_id">
-        <option value="">— Select —</option>
-        {% for r in riders or [] %}
-        <option value="{{ r.id }}" {{ 'selected' if order.rider_id == r.id else '' }}>{{ r.full_name }} ({{ r.phone }})</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="form-group" style="margin:0">
-      <label>Delivery status</label>
-      <select name="delivery_status">
-        {% for s in ['pending_pickup','picked_up','on_the_way','nearby','delivered'] %}
-        <option value="{{ s }}" {{ 'selected' if order.delivery_status == s else '' }}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Update delivery</button>
-  </form>
-</div>
-{% endif %}
-
-{% endblock %}
-{% block page_title %}Order {{ order.order_number }}
-{% if order.order_type == 'delivery' or riders is defined %}
-<div class="panel">
-  <h2>Delivery / Rider</h2>
-  <p style="margin-bottom:0.75rem">Type: <strong>{{ order.order_type }}</strong>
-    {% if order.delivery_address %}<br>Address: {{ order.delivery_address }}{% endif %}
-    {% if order.delivery_status %}<br>Delivery status: {{ order.delivery_status }}{% endif %}
-  </p>
-  <form method="post" action="{{ url_for('admin.assign_rider', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="form-group" style="margin:0">
-      <label>Assign rider</label>
-      <select name="rider_id">
-        <option value="">— Select —</option>
-        {% for r in riders or [] %}
-        <option value="{{ r.id }}" {{ 'selected' if order.rider_id == r.id else '' }}>{{ r.full_name }} ({{ r.phone }})</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="form-group" style="margin:0">
-      <label>Delivery status</label>
-      <select name="delivery_status">
-        {% for s in ['pending_pickup','picked_up','on_the_way','nearby','delivered'] %}
-        <option value="{{ s }}" {{ 'selected' if order.delivery_status == s else '' }}>{{ s }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Update delivery</button>
-  </form>
-</div>
-{% endif %}
-
-{% endblock %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_title %}Order details{% endblock %}
 
 {% block content %}
 <div class="panel">
@@ -84,7 +20,7 @@
   </div>
 
   <h3 style="margin-bottom:0.5rem">Items</h3>
-  <table class="admin-table">
+  <div class="admin-table-wrap order-items-wrap"><table class="admin-table order-items-table">
     <thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead>
     <tbody>
       {% for i in order.items %}
@@ -99,7 +35,7 @@
       </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
 
   {% if order.special_instructions %}
   <p style="margin-top:1rem"><strong>Order notes:</strong> {{ order.special_instructions }}</p>
@@ -109,7 +45,7 @@
 {% if next_statuses %}
 <div class="panel">
   <h2>Update Status</h2>
-  <form method="post" action="{{ url_for('admin.order_status_update', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
+  <form class="order-action-form" method="post" action="{{ url_for('admin.order_status_update', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group" style="margin:0">
       <label>New status</label>
@@ -159,7 +95,7 @@
 
 <div class="panel">
   <h2>Record Payment</h2>
-  <form method="post" action="{{ url_for('admin.record_payment', order_id=order.id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end">
+  <form class="order-action-form" method="post" action="{{ url_for('admin.record_payment', order_id=order.id) }}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group" style="margin:0">
       <label>Amount (NPR)</label>
@@ -191,7 +127,7 @@
     {% if order.delivery_address %}<br>Address: {{ order.delivery_address }}{% endif %}
     {% if order.delivery_status %}<br>Delivery status: {{ order.delivery_status }}{% endif %}
   </p>
-  <form method="post" action="{{ url_for('admin.assign_rider', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
+  <form class="order-action-form" method="post" action="{{ url_for('admin.assign_rider', order_id=order.id) }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group" style="margin:0">
       <label>Assign rider</label>
