@@ -25,6 +25,6 @@
     play:function(){var now=Date.now();if(!unlocked||now-lastPlayed<900)return;lastPlayed=now;chime();}
   };
   navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",function(e){
-    if(e.data&&e.data.type==="MEGHA_PUSH_RECEIVED")window.MeghaSound.play();
+    if(e.data&&e.data.type==="MEGHA_PUSH_RECEIVED"){var audience=e.data.audience,body=document.body,allowed=(audience==="admin"&&body.classList.contains("admin-body"))||(audience==="rider"&&body.classList.contains("rider-body"))||(audience==="customer"&&!!body.dataset.trackingToken);if(allowed)window.MeghaSound.play();}
   });
 })();
