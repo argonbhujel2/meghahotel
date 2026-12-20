@@ -114,6 +114,9 @@
       <div class="footer-bottom">
         <p>&copy; {{ restaurant.name if restaurant else 'Megha Hotel' }}. All rights reserved.</p>
         <p style="margin-top:0.4rem">
+          Website managed by <strong>Argon Bhujel</strong>
+        </p>
+        <p style="margin-top:0.3rem">
           Designed &amp; Developed by <a href="https://uucc.org.np" target="_blank" rel="noopener">UUCC — United Utility &amp; Computing Company</a>
         </p>
       </div>
@@ -167,7 +170,6 @@
           if (bs) bs.textContent = data.bs + ' BS';
           if (fbs) fbs.textContent = data.bs + ' BS · ' + (data.bs_long || '');
           window.__npOffset = new Date(data.iso + (data.iso.indexOf('+')>=0||data.iso.endsWith('Z')?'':'')) - Date.now();
-          // simpler: use server time string and local increment
           window.__npTimeParts = data.time.split(':').map(Number);
           window.__npBs = data.bs;
         }
@@ -207,7 +209,6 @@
 
       function showBanner() {
         if (!banner) return;
-        // Don't show if already installed as standalone
         var standalone = window.matchMedia('(display-mode: standalone)').matches
           || window.navigator.standalone === true;
         if (standalone) return;
@@ -223,7 +224,6 @@
         clearTimeout(hideTimer);
       }
 
-      // Show on every open / refresh for 10 seconds
       if (document.readyState === 'complete') showBanner();
       else window.addEventListener('load', showBanner);
 
@@ -240,7 +240,6 @@
             hideBanner();
           });
         } else {
-          // Fallback tips when browser has no install prompt
           var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
           if (isIOS) {
             alert('To install: tap Share, then “Add to Home Screen”.');
