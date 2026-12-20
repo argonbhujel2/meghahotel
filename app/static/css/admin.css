@@ -150,3 +150,24 @@
 
 .admin-sidebar .brand { color: #C4A35A; }
 .admin-sidebar nav a:hover { background: rgba(196,163,90,0.12); color: #C4A35A; }
+
+
+/* Responsive admin tables and forms */
+.admin-table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:12px; }
+.admin-table { min-width:680px; }
+.admin-content, .admin-main { min-width:0; }
+.admin-content form { max-width:100%; }
+.admin-content input, .admin-content select, .admin-content textarea { max-width:100%; }
+@media (max-width: 600px) {
+  .admin-content { padding:0.75rem; }
+  .panel { padding:1rem; border-radius:10px; }
+  .admin-topbar { padding:0.65rem 0.75rem; }
+  .admin-topbar-right { gap:0.4rem; font-size:0.75rem; }
+  .admin-content .form-row { display:grid; grid-template-columns:minmax(0,1fr); gap:0.65rem; }
+  .admin-content .form-group { min-width:0; }
+  .admin-content .btn { min-height:40px; }
+  .orders-toolbar { align-items:stretch !important; }
+  .orders-toolbar > form { width:100%; }
+  .orders-toolbar > form .btn { width:100%; }
+  .admin-table th, .admin-table td { padding:0.65rem 0.75rem; white-space:nowrap; }
+}
