@@ -81,6 +81,26 @@ def submit_order():
             idempotency_key=idempotency_key,
         )
         db.commit()
+        # Save the customer's opted-in browser subscription against this exact order
+        # before sending the order-received confirmation.
+        customer_push = data.get("push_subscription")
+        if customer_push:
+            try:
+                from app.services.push_service import save_subscription, notify_customer
+                save_subscription(db, customer_push, "customer", order_id=order.id)
+                customer_sent = notify_customer(
+                    db, order, "Order received by Megha Hotel",
+                    f"{order.order_number} has been received. We will keep you updated.",
+                    f"order-received-{order.id}",
+                )
+                current_app.logger.info(
+                    "Customer order-received push for %s delivered to %s subscription(s)",
+                    order.order_number, customer_sent
+                )
+            except Exception:
+                current_app.logger.exception("Could not save/send customer push for %s", order.order_number)
+        else:
+            current_app.logger.info("No customer push opt-in attached to order %s", order.order_number)
         try:
             from app.services.push_service import notify_admin_new_order
             delivered = notify_admin_new_order(db, order)
