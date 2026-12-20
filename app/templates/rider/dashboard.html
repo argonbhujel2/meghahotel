@@ -123,7 +123,7 @@
       <p style="margin-top:0.35rem;font-size:0.78rem;color:#A8A29E;text-align:center">Customers see you on the order track map</p>
     </div>
 
-    <h2 style="font-size:1.1rem;margin:0 0 0.75rem;color:#1C1917">Active deliveries</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin:0 0 .75rem"><h2 style="font-size:1.1rem;margin:0;color:#1C1917">Active deliveries</h2><button type="button" id="refresh-deliveries" style="background:#fff;color:#7B2D26;border:1px solid #7B2D26;border-radius:9px;padding:.55rem .8rem;font-weight:700;cursor:pointer">↻ Refresh</button></div>
     {% for o in orders %}
     <div class="r-card">
       <h3>{{ o.order_number }}</h3>
@@ -192,6 +192,9 @@
       var r=await fetch('/api/push/rider',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
       ps.textContent='Delivery alerts enabled ✓';pb.textContent='🔔 Alerts enabled';
     }catch(e){ps.textContent=e.message;pb.disabled=false;}});
+
+    var refreshBtn = document.getElementById('refresh-deliveries');
+    if (refreshBtn) refreshBtn.addEventListener('click', function(){ refreshBtn.disabled=true; refreshBtn.textContent='Refreshing…'; window.location.reload(); });
 
     var btn = document.getElementById('btn-gps');
     var st = document.getElementById('gps-st');
