@@ -2,11 +2,38 @@
 (function () {
   "use strict";
 
-  // Mobile nav
+  // Accessible mobile navigation drawer
   const toggle = document.querySelector(".nav-toggle");
   const links = document.querySelector(".nav-links");
   if (toggle && links) {
-    toggle.addEventListener("click", () => links.classList.toggle("open"));
+    const closeMenu = () => {
+      links.classList.remove("open");
+      toggle.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("nav-menu-open");
+    };
+    const openMenu = () => {
+      links.classList.add("open");
+      toggle.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      document.body.classList.add("nav-menu-open");
+    };
+    toggle.setAttribute("aria-controls", "primary-navigation");
+    toggle.setAttribute("aria-expanded", "false");
+    links.id = "primary-navigation";
+    toggle.addEventListener("click", () => {
+      links.classList.contains("open") ? closeMenu() : openMenu();
+    });
+    links.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("click", (event) => {
+      if (!links.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) closeMenu();
+    });
   }
 
   // Cart (localStorage)
