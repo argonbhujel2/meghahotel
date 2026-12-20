@@ -1,17 +1,5 @@
 {% extends "admin/base.html" %}
-{% block title %}Dashboard
-<script>
-(function(){var b=document.getElementById('enable-admin-push'),s=document.getElementById('admin-push-state');if(!b)return;
-function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
-b.addEventListener('click',async function(){b.disabled=true;s.textContent='Enabling…';try{
-if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
-if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
-var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
-var reg=await navigator.serviceWorker.register('/static/sw.js');var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
-var r=await fetch('/api/push/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
-s.textContent='Alerts enabled ✓';b.textContent='🔔 Alerts enabled';
-}catch(e){s.textContent=e.message;b.disabled=false;}});})();
-</script>\n{% endblock %}
+{% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
@@ -63,4 +51,16 @@ s.textContent='Alerts enabled ✓';b.textContent='🔔 Alerts enabled';
     {% endif %}
   </div>
 </div>
+<script>
+(function(){var b=document.getElementById('enable-admin-push'),s=document.getElementById('admin-push-state');if(!b)return;
+function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+b.addEventListener('click',async function(){b.disabled=true;s.textContent='Enabling…';try{
+if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
+if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
+var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
+var reg=await navigator.serviceWorker.register('/static/sw.js');var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
+var r=await fetch('/api/push/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
+s.textContent='Alerts enabled ✓';b.textContent='🔔 Alerts enabled';
+}catch(e){s.textContent=e.message;b.disabled=false;}});})();
+</script>
 {% endblock %}
