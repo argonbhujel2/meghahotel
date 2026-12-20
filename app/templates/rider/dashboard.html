@@ -164,7 +164,7 @@
     (async function syncExistingRiderSubscription(){
       try {
         if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
-        var reg = await navigator.serviceWorker.register('/static/rider-sw.js');
+        var reg = await navigator.serviceWorker.register('/rider/sw.js', {scope: '/rider/'});
         var existing = await reg.pushManager.getSubscription();
         if (!existing) return;
         await fetch('/api/push/rider', {
