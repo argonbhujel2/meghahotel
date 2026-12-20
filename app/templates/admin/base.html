@@ -47,7 +47,7 @@
         <div class="admin-topbar-right">
           <img src="{{ restaurant_logo }}" alt="" class="admin-top-logo">
           <button type="button" class="btn btn-primary btn-sm" id="enable-admin-push">🔔 Enable order alerts</button>
-          <span id="admin-push-state" role="status" style="font-size:.8rem"></span>
+          <span id="admin-push-state" role="status" style="font-size:.8rem"></span><button type="button" class="btn btn-sm" id="megha-test-sounds">♫ Test sounds</button>
           <span>{{ current_user.full_name if current_user.is_authenticated else '' }}</span>
           <a href="{{ url_for('auth.logout') }}" style="color:var(--accent)">Sign out</a>
         </div>
@@ -74,6 +74,7 @@
 
   <script src="{{ url_for('static', filename='js/megha-notification-sound.js') }}"></script>
   <script>
+    document.getElementById('megha-test-sounds')?.addEventListener('click',function(){if(!window.MeghaSound)return;window.MeghaSound.unlock();['new-order','order-confirmed','rider-assigned','order-picked-up','order-delivered'].forEach(function(s,i){setTimeout(function(){window.MeghaSound.test(s);},i*1300);});});
     document.getElementById('admin-menu-btn')?.addEventListener('click', function(){
       document.getElementById('admin-sidebar')?.classList.toggle('open');
     });
