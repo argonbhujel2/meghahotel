@@ -608,7 +608,7 @@ def api_delivery_estimate():
         "delivery_fee_paisa": fee,
         "delivery_fee_npr": round(fee / 100, 2),
         "eta_minutes": eta,
-        "radius_km": radius,
+        "radius_km": 5.0,
         "message": (
             None if allowed else "Sorry, delivery is available only inside Urlabari Municipality."
         ),
