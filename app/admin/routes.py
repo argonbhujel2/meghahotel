@@ -326,9 +326,10 @@ def orders_list():
     if status:
         q = q.filter(Order.status == status)
     orders = q.limit(100).all()
+    order_count = db.query(Order).count()
     for o in orders:
         _ = o.table
-    return render_template("admin/orders.html", orders=orders, status_filter=status, format_price=format_price)
+    return render_template("admin/orders.html", orders=orders, order_count=order_count, status_filter=status, format_price=format_price)
 
 
 @admin_bp.route("/orders/clear-all", methods=["POST"])
