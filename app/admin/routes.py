@@ -418,6 +418,11 @@ def order_status_update(order_id):
         )
         db.commit()
         try:
+            from app.services.push_service import notify_customer
+            notify_customer(db, order, 'Order updated', 'Your order is now ' + order.status.replace('_', ' ') + '.', 'order-status-' + str(order.id) + '-' + order.status)
+        except Exception:
+            pass
+        try:
             from app.services.email_service import notify_order_status
             settings = db.query(RestaurantSettings).first()
             notify_order_status(order, settings.name if settings else "Megha Hotel")
@@ -971,6 +976,11 @@ def assign_rider(order_id):
         order.rider_id = int(rider_id)
     order.delivery_status = status
     db.commit()
+    try:
+        from app.services.push_service import notify_rider_assignment
+        notify_rider_assignment(db, order, db.get(Rider, int(rider_id)) if rider_id else None)
+    except Exception:
+        pass
     # Email customer when rider assigned
     try:
         if rider_id:
