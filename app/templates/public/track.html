@@ -216,7 +216,7 @@
   if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push notifications are not supported here.');
   if(await Notification.requestPermission()!=='granted')throw Error('Please allow notifications in browser settings.');
   var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server notification keys are not configured yet.');
-  var reg=await navigator.serviceWorker.register('/static/sw.js');var sub=await reg.pushManager.getSubscription();
+  var reg=await navigator.serviceWorker.register('/sw.js', {scope: '/'});var sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(k.publicKey)});
   var r=await fetch('/api/push/customer/'+encodeURIComponent(document.body.dataset.trackingToken),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});
   var d=await r.json();if(!r.ok)throw Error(d.error||'Could not enable notifications.');
