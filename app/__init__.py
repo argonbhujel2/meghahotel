@@ -62,6 +62,7 @@ def create_app(config_name=None):
     from app.qr.routes import qr_bp
     from app.kitchen.routes import kitchen_bp
     from app.reports.routes import reports_bp
+    from app.push.routes import push_bp
 
     app.register_blueprint(public_bp)
     app.register_blueprint(rider_bp)
@@ -73,6 +74,7 @@ def create_app(config_name=None):
     app.register_blueprint(qr_bp)
     app.register_blueprint(kitchen_bp, url_prefix="/kitchen")
     app.register_blueprint(reports_bp, url_prefix="/admin/reports")
+    app.register_blueprint(push_bp)
 
     # JSON rider location pings from phones (no CSRF)
     try:
