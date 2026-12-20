@@ -159,6 +159,21 @@
 
     var pb=document.getElementById('enable-rider-push'),ps=document.getElementById('rider-push-state');
     function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+    // Reattach an already-approved subscription to the rider who is currently logged in.
+    // This repairs older devices without asking for notification permission again.
+    (async function syncExistingRiderSubscription(){
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+        var reg = await navigator.serviceWorker.register('/static/rider-sw.js');
+        var existing = await reg.pushManager.getSubscription();
+        if (!existing) return;
+        await fetch('/api/push/rider', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(existing)
+        });
+      } catch (e) { console.warn('Rider push resync skipped:', e); }
+    })();
     if(pb)pb.addEventListener('click',async function(){pb.disabled=true;ps.textContent='Enabling…';try{
       if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
       if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
