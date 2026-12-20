@@ -58,7 +58,7 @@ b.addEventListener('click',async function(){if(window.MeghaSound)window.MeghaSou
 if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
 if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
 var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
-var reg=await navigator.serviceWorker.register('/static/sw.js');var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
+var reg=await navigator.serviceWorker.register('/sw.js', {scope: '/'});var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
 var r=await fetch('/api/push/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
 s.textContent='Alerts enabled ✓';b.textContent='🔔 Alerts enabled';
 }catch(e){s.textContent=e.message;b.disabled=false;}});})();
