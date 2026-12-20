@@ -16,7 +16,7 @@ def save_subscription(db, data, audience, user_id=None, rider_id=None, order_id=
     p256dh, auth = keys.get("p256dh"), keys.get("auth")
     if not endpoint.startswith("https://") or not p256dh or not auth:
         raise ValueError("Invalid push subscription.")
-    row = db.query(PushSubscription).filter_by(endpoint=endpoint).first()
+    row = db.query(PushSubscription).filter_by(endpoint=endpoint, audience=audience, user_id=user_id, rider_id=rider_id, order_id=order_id).first()
     if row is None:
         row = PushSubscription(endpoint=endpoint, p256dh=p256dh, auth=auth)
         db.add(row)
