@@ -1,5 +1,5 @@
 """Authenticated and order-scoped Web Push subscription endpoints."""
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app, send_from_directory
 from flask_login import current_user
 from app.extensions import csrf
 from app.models.base import get_session
@@ -8,6 +8,15 @@ from app.models.rider import Rider
 from app.services.push_service import public_key, save_subscription
 
 push_bp = Blueprint("push", __name__)
+
+
+@push_bp.get("/sw.js")
+def customer_admin_service_worker():
+    """Root-scoped worker shared by public customers and authenticated admin staff."""
+    response = send_from_directory(current_app.static_folder, "sw.js", mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
 
 
 @push_bp.get("/api/push/public-key")
@@ -24,7 +33,16 @@ def subscribe_customer(token):
         return jsonify({"error": "Order not found"}), 404
     try:
         save_subscription(db, request.get_json(silent=True) or {}, "customer", order_id=order.id)
-        return jsonify({"ok": True})
+        # The order is committed before the tracking page is reachable. Confirm receipt
+        # after the customer explicitly enables notifications on this device.
+        from app.services.push_service import notify_customer
+        sent = notify_customer(
+            db, order, "Order received by Megha Hotel",
+            f"{order.order_number} has been received. We will keep you updated.",
+            f"order-received-{order.id}",
+        )
+        current_app.logger.info("Customer push subscription saved for order %s; confirmation deliveries=%s", order.order_number, sent)
+        return jsonify({"ok": True, "confirmationSent": sent > 0})
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
 
