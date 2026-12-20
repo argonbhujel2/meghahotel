@@ -212,6 +212,18 @@
 (function(){
  var btn=document.getElementById('enable-order-push'),state=document.getElementById('order-push-state');if(!btn)return;
  function decode(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+ // A subscription created from the public-site prompt is linked to this order
+ // automatically when the customer reaches its tracking page.
+ (async function(){
+  try{
+   if(Notification.permission!=='granted'||sessionStorage.getItem('megha-pending-push')!=='1')return;
+   var key=await(await fetch('/api/push/public-key')).json();if(!key.publicKey)return;
+   var reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+   var sub=await reg.pushManager.getSubscription();if(!sub)return;
+   var response=await fetch('/api/push/customer/'+encodeURIComponent(document.body.dataset.trackingToken),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});
+   if(response.ok){sessionStorage.removeItem('megha-pending-push');state.textContent='Notifications enabled for this order ✓';btn.textContent='🔔 Notifications enabled';}
+  }catch(e){}
+ })();
  btn.addEventListener('click',async function(){if(window.MeghaSound)window.MeghaSound.unlock();btn.disabled=true;state.textContent='Enabling…';try{
   if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push notifications are not supported here.');
   if(await Notification.requestPermission()!=='granted')throw Error('Please allow notifications in browser settings.');
