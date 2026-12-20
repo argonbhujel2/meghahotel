@@ -196,7 +196,7 @@
     })();
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/static/sw.js').catch(function () {});
+        navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(function () {});
       });
     }
     (function () {
@@ -253,6 +253,45 @@
       if (closeBtn) closeBtn.addEventListener('click', hideBanner);
     })();
   </script>
+
+  <style>
+    #megha-notice{position:fixed;z-index:9999;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#fff;border:1px solid rgba(123,45,38,.18);border-radius:18px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.2);display:none;color:#241c19}
+    #megha-notice.show{display:block}#megha-notice p{font-size:.92rem;margin:7px 0 13px;color:#655b55}#megha-notice .mn-actions{display:flex;gap:9px;align-items:center}#megha-notice button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}#megha-notice-enable{background:#7B2D26;color:white}#megha-notice-later{background:#f1ece7;color:#51433e}
+  </style>
+  <aside id="megha-notice" role="dialog" aria-live="polite" aria-label="Order notifications">
+    <strong>🔔 Get Megha Hotel order updates</strong>
+    <p>Enable notifications to receive order confirmation, preparation and delivery updates on this device.</p>
+    <div class="mn-actions"><button id="megha-notice-enable" type="button">Enable notifications</button><button id="megha-notice-later" type="button">Not now</button></div>
+    <small id="megha-notice-state" role="status"></small>
+  </aside>
+  <script>
+  (function(){
+    var panel=document.getElementById('megha-notice'),enable=document.getElementById('megha-notice-enable'),later=document.getElementById('megha-notice-later'),state=document.getElementById('megha-notice-state');
+    if(!panel||!enable)return;
+    if(!('Notification'in window)||!('serviceWorker'in navigator)||!('PushManager'in window))return;
+    if(Notification.permission==='denied'||Notification.permission==='granted')return;
+    window.addEventListener('load',function(){setTimeout(function(){panel.classList.add('show')},900)});
+    later.addEventListener('click',function(){panel.classList.remove('show')});
+    function decode(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
+    enable.addEventListener('click',async function(){
+      enable.disabled=true;state.textContent='Please allow notifications…';
+      try{
+        var permission=await Notification.requestPermission();
+        if(permission!=='granted')throw Error('Notifications permission was not granted.');
+        var key=await(await fetch('/api/push/public-key')).json();
+        if(!key.publicKey)throw Error('Notifications are temporarily unavailable.');
+        var reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+        await navigator.serviceWorker.ready;
+        var sub=await reg.pushManager.getSubscription();
+        if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(key.publicKey)});
+        try{sessionStorage.setItem('megha-pending-push','1')}catch(_){}
+        state.textContent='Permission enabled ✓ Open your order tracking page to link updates to your order.';
+        enable.textContent='Enabled ✓';panel.classList.remove('show');
+      }catch(err){state.textContent=err.message;enable.disabled=false;}
+    });
+  })();
+  </script>
+
   {% block scripts %}{% endblock %}
 </body>
 </html>
