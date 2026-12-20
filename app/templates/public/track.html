@@ -212,7 +212,7 @@
 (function(){
  var btn=document.getElementById('enable-order-push'),state=document.getElementById('order-push-state');if(!btn)return;
  function decode(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
- btn.addEventListener('click',async function(){btn.disabled=true;state.textContent='Enabling…';try{
+ btn.addEventListener('click',async function(){if(window.MeghaSound)window.MeghaSound.unlock();btn.disabled=true;state.textContent='Enabling…';try{
   if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push notifications are not supported here.');
   if(await Notification.requestPermission()!=='granted')throw Error('Please allow notifications in browser settings.');
   var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server notification keys are not configured yet.');
