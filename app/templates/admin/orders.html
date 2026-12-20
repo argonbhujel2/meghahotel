@@ -27,7 +27,7 @@
       <td><span class="status-badge status-{{ o.status }}">{{ o.status }}</span></td>
       <td>{{ o.payment_status }}</td>
       <td>{{ format_price(o.total_paisa) }}</td>
-      <td>{{ o.created_at.strftime('%d %b %H:%M') if o.created_at else '' }}</td>
+      <td>{{ nepal_time(o.created_at).strftime('%d %b %Y, %I:%M %p') if o.created_at else '' }}</td>
     </tr>
     {% else %}
     <tr><td colspan="7" style="text-align:center;color:#6B5344">No orders</td></tr>
