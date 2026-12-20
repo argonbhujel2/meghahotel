@@ -3,7 +3,7 @@
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="panel" style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap"><div><strong>New order alerts</strong><p style="margin:.25rem 0 0;color:var(--text-muted);font-size:.9rem">Enable browser notifications for new orders.</p></div><div><button type="button" class="btn btn-primary btn-sm" id="enable-admin-push">🔔 Enable alerts</button><span id="admin-push-state" style="margin-left:.5rem;font-size:.85rem"></span></div></div><div class="stat-grid">
+<div class="stat-grid">
   <div class="stat-card"><div class="label">Today's Orders</div><div class="value">{{ total_orders_today }}</div></div>
   <div class="stat-card"><div class="label">Awaiting Accept</div><div class="value">{{ pending_orders }}</div></div>
   <div class="stat-card"><div class="label">Preparing</div><div class="value">{{ preparing }}</div></div>
@@ -51,16 +51,4 @@
     {% endif %}
   </div>
 </div>
-<script>
-(function(){var b=document.getElementById('enable-admin-push'),s=document.getElementById('admin-push-state');if(!b)return;
-function dec(v){var p='='.repeat((4-v.length%4)%4);return Uint8Array.from(atob((v+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));}
-b.addEventListener('click',async function(){if(window.MeghaSound)window.MeghaSound.unlock();b.disabled=true;s.textContent='Enabling…';try{
-if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Push is not supported here.');
-if(await Notification.requestPermission()!=='granted')throw Error('Allow notifications in browser settings.');
-var k=await(await fetch('/api/push/public-key')).json();if(!k.publicKey)throw Error('Server VAPID keys are not configured.');
-var reg=await navigator.serviceWorker.register('/sw.js', {scope: '/'});var sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:dec(k.publicKey)});
-var r=await fetch('/api/push/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sub)});var d=await r.json();if(!r.ok)throw Error(d.error||'Unable to subscribe.');
-s.textContent='Alerts enabled ✓';b.textContent='🔔 Alerts enabled';
-}catch(e){s.textContent=e.message;b.disabled=false;}});})();
-</script>
 {% endblock %}
