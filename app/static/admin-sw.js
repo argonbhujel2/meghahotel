@@ -1,0 +1,5 @@
+const CACHE="megha-admin-v1";
+self.addEventListener("install",e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+self.addEventListener("push",e=>{let d={title:"Megha Hotel Admin",body:"You have a new order update.",url:"/admin/",tag:"megha-admin-update",audience:"admin"};try{if(e.data)d=Object.assign(d,e.data.json());}catch(_){}e.waitUntil((async()=>{const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});pages.forEach(c=>c.postMessage({type:"MEGHA_PUSH_RECEIVED",sound:"signature",audience:d.audience||"admin"}));await self.registration.showNotification(d.title,{body:d.body,icon:"/static/icons/icon-192.png",badge:"/static/icons/icon-192.png",tag:d.tag,renotify:true,silent:false,vibrate:[180,80,180],data:{url:d.url||"/admin/"}});})());});
+self.addEventListener("notificationclick",e=>{e.notification.close();let u=new URL(e.notification.data&&e.notification.data.url||"/admin/",self.location.origin).href;e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(a=>{for(const c of a){if(c.url===u)return c.focus();}return clients.openWindow(u);}));});
