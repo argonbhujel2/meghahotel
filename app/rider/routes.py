@@ -46,8 +46,10 @@ def get_restaurant_map_origin(db):
     settings = db.query(RestaurantSettings).first()
     if not settings:
         return None
-    if settings.map_lat is not None and settings.map_lng is not None:
-        return {"lat": settings.map_lat, "lng": settings.map_lng, "label": settings.name or "Megha Hotel"}
+    hotel_lat = settings.map_lat if settings.map_lat is not None else settings.delivery_center_lat
+    hotel_lng = settings.map_lng if settings.map_lng is not None else settings.delivery_center_lng
+    if hotel_lat is not None and hotel_lng is not None:
+        return {"lat": hotel_lat, "lng": hotel_lng, "label": settings.name or "Megha Hotel"}
     if settings.address:
         return {"lat": None, "lng": None, "label": settings.address}
     return None
