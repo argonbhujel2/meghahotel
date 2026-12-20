@@ -76,3 +76,12 @@ def subscribe_rider():
         return jsonify({"ok": True})
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
+
+
+@push_bp.get("/admin/sw.js")
+def admin_service_worker():
+    """Admin-only worker keeps its push endpoint separate from the public app."""
+    response = send_from_directory(current_app.static_folder, "admin-sw.js", mimetype="application/javascript")
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/admin/"
+    return response
