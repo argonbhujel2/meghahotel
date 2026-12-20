@@ -171,3 +171,24 @@
   .orders-toolbar > form .btn { width:100%; }
   .admin-table th, .admin-table td { padding:0.65rem 0.75rem; white-space:nowrap; }
 }
+
+
+/* Installed Admin app: compact, thumb-friendly mobile controls */
+@media (max-width: 600px) {
+  .admin-topbar { gap: .45rem; min-height: 58px; }
+  .admin-topbar h1 { font-size: .98rem; line-height: 1.2; }
+  .admin-topbar-right { gap: .35rem; min-width: 0; }
+  .admin-topbar-right .admin-top-logo,
+  .admin-topbar-right > span:not(#admin-push-state) { display: none; }
+  #enable-admin-push { min-height: 40px; padding: .45rem .55rem; font-size: .72rem; white-space: nowrap; }
+  #admin-push-state { display: none; }
+  .admin-menu-btn { min-width: 40px; min-height: 40px; }
+  .admin-bottom-nav a { min-height: 48px; display:flex; align-items:center; justify-content:center; font-size:.72rem; }
+  .admin-content { padding-bottom: 1rem; }
+  .admin-table-wrap { margin-bottom: .75rem; }
+  .admin-content input, .admin-content select, .admin-content textarea { font-size: 16px; }
+}
+@media (display-mode: standalone) and (max-width: 900px) {
+  .admin-topbar { padding-top: max(.65rem, env(safe-area-inset-top)); }
+  .admin-bottom-nav { padding-bottom: max(.35rem, env(safe-area-inset-bottom)); }
+}
