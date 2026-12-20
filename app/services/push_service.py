@@ -49,7 +49,7 @@ def save_subscription(db, data, audience, user_id=None, rider_id=None, order_id=
         return row
 
 
-def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, order_id=None, tag=None):
+def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, order_id=None, tag=None, sound="order-confirmed"):
     private_key = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
     subject = os.environ.get("VAPID_CLAIMS_SUB", "").strip()
     if not public_key() or not private_key or not subject:
@@ -72,7 +72,7 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
         try:
             webpush(
                 subscription_info={"endpoint": row.endpoint, "keys": {"p256dh": row.p256dh, "auth": row.auth}},
-                data=json.dumps({"title": title, "body": body, "url": url, "tag": tag or "megha-" + audience, "audience": audience}),
+                data=json.dumps({"title": title, "body": body, "url": url, "tag": tag or "megha-" + audience, "audience": audience, "sound": sound}),
                 vapid_private_key=private_key,
                 vapid_claims={"sub": subject},
                 ttl=86400,
@@ -92,14 +92,16 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
 
 
 def notify_admin_new_order(db, order):
-    return send_to(db, "admin", "New order received", f"{order.order_number} · Rs. {order.total_paisa / 100:.2f}", "/admin/orders", tag=f"new-order-{order.id}")
+    return send_to(db, "admin", "New order received", f"{order.order_number} · Rs. {order.total_paisa / 100:.2f}", "/admin/orders", tag=f"new-order-{order.id}", sound="new-order")
 
 
 def notify_customer(db, order, title, body, tag):
-    return send_to(db, "customer", title, body, f"/track/{order.tracking_token}", order_id=order.id, tag=tag)
+    message = (str(title) + " " + str(body)).lower()
+    sound = "order-picked-up" if "pick" in message else ("order-delivered" if "deliver" in message else ("rider-assigned" if "rider" in message or "assigned" in message else "order-confirmed"))
+    return send_to(db, "customer", title, body, f"/track/{order.tracking_token}", order_id=order.id, tag=tag, sound=sound)
 
 
 def notify_rider_assignment(db, order, rider):
     if rider:
-        return send_to(db, "rider", "New delivery assigned", f"{order.order_number} · Open your rider dashboard", "/rider/", rider_id=rider.id, tag=f"rider-assigned-{order.id}")
+        return send_to(db, "rider", "New delivery assigned", f"{order.order_number} · Open your rider dashboard", "/rider/", rider_id=rider.id, tag=f"rider-assigned-{order.id}", sound="rider-assigned")
     return 0
