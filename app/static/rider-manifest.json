@@ -5,11 +5,17 @@
   "start_url": "/rider/login?source=pwa",
   "scope": "/rider/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#7B2D26",
   "theme_color": "#7B2D26",
   "orientation": "portrait-primary",
-  "categories": ["food", "business"],
+  "categories": [
+    "food",
+    "business"
+  ],
   "icons": [
     {
       "src": "/static/icons/icon-192.png",
@@ -35,5 +41,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/rider-app"
 }
