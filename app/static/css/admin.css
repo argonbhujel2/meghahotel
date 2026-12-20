@@ -192,3 +192,24 @@
   .admin-topbar { padding-top: max(.65rem, env(safe-area-inset-top)); }
   .admin-bottom-nav { padding-bottom: max(.35rem, env(safe-area-inset-bottom)); }
 }
+
+
+/* Orders page: convert the wide data table into readable cards on phones */
+@media (max-width: 600px) {
+  .orders-toolbar { display:flex; flex-direction:column; align-items:stretch !important; gap:.75rem; }
+  .orders-toolbar > div { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem !important; }
+  .orders-toolbar > div .btn { justify-content:center; text-align:center; min-width:0; padding:.55rem .35rem; font-size:.78rem; }
+  .orders-toolbar > form { width:100%; }
+  .admin-table-wrap { overflow:visible; width:100%; }
+  .admin-table-wrap > .admin-table { display:block; width:100%; min-width:0; background:transparent; box-shadow:none; overflow:visible; }
+  .admin-table-wrap > .admin-table thead { display:none; }
+  .admin-table-wrap > .admin-table tbody { display:grid; gap:.75rem; width:100%; }
+  .admin-table-wrap > .admin-table tbody tr { display:block; background:#fff; border:1px solid #eee4da; border-radius:12px; padding:.35rem .85rem; box-shadow:0 2px 9px rgba(0,0,0,.045); }
+  .admin-table-wrap > .admin-table tbody tr:hover td { background:transparent; }
+  .admin-table-wrap > .admin-table tbody td { display:grid; grid-template-columns: minmax(76px, 30%) minmax(0,1fr); align-items:center; gap:.5rem; padding:.65rem 0; white-space:normal; overflow-wrap:anywhere; border-bottom:1px solid #f1ebe5; font-size:.84rem; text-align:right; }
+  .admin-table-wrap > .admin-table tbody td:last-child { border-bottom:0; }
+  .admin-table-wrap > .admin-table tbody td[data-label]::before { content:attr(data-label); color:#806c5e; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.035em; text-align:left; }
+  .admin-table-wrap > .admin-table tbody td:first-child a { font-weight:700; color:#7B2D26; }
+  .admin-table-wrap > .admin-table tbody tr td[colspan] { display:block; text-align:center; }
+  .admin-table-wrap > .admin-table tbody tr td[colspan]::before { content:none; }
+}
