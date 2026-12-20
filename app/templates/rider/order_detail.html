@@ -35,8 +35,12 @@
             referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         </div>
         <p style="margin-top:0.6rem;display:flex;gap:.5rem;flex-wrap:wrap">
+          {% if restaurant_origin %}
           <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
-             href="https://www.google.com/maps/dir/?api=1&origin={% if restaurant_origin and restaurant_origin.lat is not none and restaurant_origin.lng is not none %}{{ restaurant_origin.lat }},{{ restaurant_origin.lng }}{% elif restaurant_origin %}{{ restaurant_origin.label|urlencode }}{% endif %}&destination={{ order.customer_lat }},{{ order.customer_lng }}&travelmode=driving">🗺️ Open route in Google Maps</a>
+             href="https://www.google.com/maps/dir/?api=1&origin={% if restaurant_origin.lat is not none and restaurant_origin.lng is not none %}{{ restaurant_origin.lat }},{{ restaurant_origin.lng }}{% else %}{{ restaurant_origin.label|urlencode }}{% endif %}&destination={{ order.customer_lat }},{{ order.customer_lng }}&travelmode=driving">🗺️ Open route in Google Maps</a>
+          {% else %}
+          <span style="font-size:.85rem;color:#A16207">Set Megha Hotel's map pin/address in Admin Settings to enable directions.</span>
+          {% endif %}
           <button type="button" class="rider-map-route btn btn-primary btn-sm" data-lat="{{ order.customer_lat }}" data-lng="{{ order.customer_lng }}">Navigate to customer</button>
         </p>
       </div>
