@@ -995,11 +995,18 @@ def assign_rider(order_id):
         order.rider_id = int(rider_id)
     order.delivery_status = status
     db.commit()
+    push_sent = None
     try:
         from app.services.push_service import notify_rider_assignment
         if rider_id and str(previous_rider_id or "") != str(rider_id):
-            notify_rider_assignment(db, order, db.get(Rider, int(rider_id)))
+            assigned_rider = db.get(Rider, int(rider_id))
+            if assigned_rider and assigned_rider.is_active:
+                push_sent = notify_rider_assignment(db, order, assigned_rider)
+            else:
+                current_app.logger.warning("Rider assignment target is missing or inactive: %s", rider_id)
+                push_sent = 0
     except Exception:
+        push_sent = 0
         current_app.logger.exception("Could not send rider-assignment push for order %s", order.order_number)
     # Email customer when rider assigned
     try:
@@ -1013,7 +1020,13 @@ def assign_rider(order_id):
                 notify_rider_assigned(order, rider, settings.name if settings else "Megha Hotel")
     except Exception:
         pass
-    flash("Delivery / rider updated.", "success")
+    if rider_id and str(previous_rider_id or "") != str(rider_id):
+        if push_sent and push_sent > 0:
+            flash("Rider assigned. Delivery alert sent to the rider's registered device.", "success")
+        else:
+            flash("Rider assigned, but no push reached the rider's device. Ask the rider to open the Rider app and tap Enable delivery alerts; also verify VAPID settings.", "warning")
+    else:
+        flash("Delivery / rider updated.", "success")
     return redirect(url_for("admin.order_detail", order_id=order_id))
 
 
