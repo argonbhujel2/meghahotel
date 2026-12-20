@@ -3,13 +3,20 @@
 {% block page_title %}Orders{% endblock %}
 
 {% block content %}
-<div style="margin-bottom:1rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+<div class="orders-toolbar" style="margin-bottom:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="display:flex;gap:0.5rem;flex-wrap:wrap">
   <a href="{{ url_for('admin.orders_list') }}" class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline' }}">All</a>
   {% for s in ['placed','accepted','preparing','ready','served','completed','cancelled'] %}
   <a href="{{ url_for('admin.orders_list', status=s) }}" class="btn btn-sm {{ 'btn-primary' if status_filter == s else 'btn-outline' }}">{{ s }}</a>
   {% endfor %}
 </div>
-<table class="admin-table">
+  {% if current_user.has_role('super_admin') and orders %}
+  <form method="post" action="{{ url_for('admin.orders_clear_all') }}" onsubmit="return confirm('PERMANENTLY DELETE ALL order history, order items, payment records and status history? This cannot be undone.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm" style="background:#991b1b;color:#fff;border:0">Clear All Orders</button>
+  </form>
+  {% endif %}
+</div>
+<div class="admin-table-wrap"><table class="admin-table">
   <thead><tr><th>Order</th><th>Type</th><th>Table</th><th>Status</th><th>Payment</th><th>Total</th><th>Time</th></tr></thead>
   <tbody>
     {% for o in orders %}
@@ -26,5 +33,5 @@
     <tr><td colspan="7" style="text-align:center;color:#6B5344">No orders</td></tr>
     {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endblock %}
