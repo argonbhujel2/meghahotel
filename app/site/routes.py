@@ -595,25 +595,11 @@ def api_delivery_estimate():
     if settings and getattr(settings, "delivery_enabled", True) is False:
         return jsonify({"error": "Delivery is currently closed", "allowed": False}), 400
 
-    center_lat = getattr(settings, "delivery_center_lat", None) if settings else None
-    center_lng = getattr(settings, "delivery_center_lng", None) if settings else None
-    radius = float(getattr(settings, "delivery_radius_km", 5) or 5) if settings else 5.0
-
-    dist = None
-    allowed = True
-    if center_lat is not None and center_lng is not None:
-        allowed, dist = is_within_delivery_area(
-            lat, lng, center_lat=center_lat, center_lng=center_lng, radius_km=radius,
-        )
-        if dist is None:
-            dist = haversine_km(center_lat, center_lng, lat, lng)
-    else:
-        # Estimate straight-line distance from the configured Megha Hotel coordinates.\n        from app.services.delivery_service import haversine_km\n        dist = haversine_km(26.665561083477854, 87.63835247486199, lat, lng)\n        from app.services.delivery_service import is_inside_urlabari\n        allowed = is_inside_urlabari(lat, lng)
-
-    base = int(getattr(settings, "delivery_fee_paisa", 0) or 0) if settings else 0
-    per_km = int(getattr(settings, "delivery_fee_per_km_paisa", 0) or 0) if settings else 0
-    free_km = float(getattr(settings, "delivery_free_within_km", 0) or 0) if settings else 0
-    fee = calculate_delivery_fee_paisa(dist, base_paisa=base, per_km_paisa=per_km, free_within_km=free_km)
+    center_lat, center_lng = 26.665561083477854, 87.63835247486199
+    dist = haversine_km(center_lat, center_lng, lat, lng)
+    from app.services.delivery_service import is_inside_urlabari
+    allowed = is_inside_urlabari(lat, lng)
+    fee = calculate_delivery_fee_paisa(dist)
     eta = estimate_eta_minutes(dist, vehicle_type="bike", prep_minutes=20)
 
     return jsonify({
