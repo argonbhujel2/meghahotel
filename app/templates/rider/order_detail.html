@@ -78,22 +78,27 @@
   <script>
     document.querySelectorAll('.rider-map-route').forEach(function(button){
       button.addEventListener('click',function(){
-        var lat=button.dataset.lat,lng=button.dataset.lng;
-        var mapWindow=window.open('about:blank','_blank');
-        function openRoute(origin){
-          var url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(lat+','+lng)+'&travelmode=driving';
-          if(origin) url+='&origin='+encodeURIComponent(origin);
-          if(mapWindow) mapWindow.location.replace(url); else window.location.href=url;
-        }
-        if(!navigator.geolocation){openRoute(null);return;}
+        var lat=button.dataset.lat, lng=button.dataset.lng;
+        if(!navigator.geolocation){ alert('This device cannot read GPS location. Please enable Location Services.'); return; }
+        var oldText=button.textContent;
+        button.disabled=true; button.textContent='Getting your GPS location…';
         navigator.geolocation.getCurrentPosition(function(pos){
-          openRoute(pos.coords.latitude+','+pos.coords.longitude);
-        },function(){
-          if(mapWindow) mapWindow.location.replace('https://maps.google.com/?q='+encodeURIComponent(lat+','+lng));
-          alert('Location access is needed for turn-by-turn navigation. Showing the customer pin instead.');
-        },{enableHighAccuracy:true,timeout:10000,maximumAge:15000});
+          var origin=pos.coords.latitude+','+pos.coords.longitude;
+          var destination=lat+','+lng;
+          var url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode=driving&dir_action=navigate';
+          window.location.assign(url);
+        },function(error){
+          button.disabled=false; button.textContent=oldText;
+          var message='Could not get your current GPS location. ';
+          if(error.code===1) message+='Allow Location access for Megha Hotel in iPhone Settings, then try again.';
+          else if(error.code===2) message+='Turn on Location Services and try again.';
+          else message+='GPS timed out. Move to an open area and try again.';
+          alert(message);
+        },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
       });
     });
+
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/rider/sw.js', {scope: '/rider/'}).catch(function(){});
     }
