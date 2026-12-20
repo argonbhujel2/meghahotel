@@ -47,7 +47,7 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
         try:
             webpush(
                 subscription_info={"endpoint": row.endpoint, "keys": {"p256dh": row.p256dh, "auth": row.auth}},
-                data=json.dumps({"title": title, "body": body, "url": url, "tag": tag or "megha-" + audience}),
+                data=json.dumps({"title": title, "body": body, "url": url, "tag": tag or "megha-" + audience, "audience": audience}),
                 vapid_private_key=private_key,
                 vapid_claims={"sub": subject},
                 ttl=86400,
