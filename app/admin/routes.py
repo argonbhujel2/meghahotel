@@ -402,6 +402,7 @@ def order_status_update(order_id):
             return jsonify({"error": "not_found"}), 404
         flash("Order not found.", "error")
         return redirect(url_for("admin.orders_list"))
+    previous_status = order.status
     body = request.get_json(silent=True) or {}
     new_status = request.form.get("status") or body.get("status")
     note = request.form.get("note") or body.get("note")
@@ -417,11 +418,12 @@ def order_status_update(order_id):
             prep_time_minutes=prep_min, force=force,
         )
         db.commit()
-        try:
-            from app.services.push_service import notify_customer
-            notify_customer(db, order, 'Order updated', 'Your order is now ' + order.status.replace('_', ' ') + '.', 'order-status-' + str(order.id) + '-' + order.status)
-        except Exception:
-            pass
+        if previous_status != order.status:
+            try:
+                from app.services.push_service import notify_customer
+                notify_customer(db, order, 'Order updated', 'Your order is now ' + order.status.replace('_', ' ') + '.', 'order-status-' + str(order.id) + '-' + order.status)
+            except Exception:
+                pass
         try:
             from app.services.email_service import notify_order_status
             settings = db.query(RestaurantSettings).first()
@@ -970,6 +972,7 @@ def assign_rider(order_id):
     if not order:
         flash("Order not found.", "error")
         return redirect(url_for("admin.orders_list"))
+    previous_rider_id = order.rider_id
     rider_id = request.form.get("rider_id")
     status = request.form.get("delivery_status") or order.delivery_status or "pending_pickup"
     if rider_id:
@@ -978,7 +981,8 @@ def assign_rider(order_id):
     db.commit()
     try:
         from app.services.push_service import notify_rider_assignment
-        notify_rider_assignment(db, order, db.get(Rider, int(rider_id)) if rider_id else None)
+        if rider_id and str(previous_rider_id or "") != str(rider_id):
+            notify_rider_assignment(db, order, db.get(Rider, int(rider_id)))
     except Exception:
         pass
     # Email customer when rider assigned
