@@ -60,6 +60,8 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
     if rider_id is not None: query = query.filter_by(rider_id=rider_id)
     if order_id is not None: query = query.filter_by(order_id=order_id)
     rows = query.all()
+    if not rows:
+        current_app.logger.warning("Web Push has no subscriptions: audience=%s user_id=%s rider_id=%s order_id=%s", audience, user_id, rider_id, order_id)
     sent = 0
     try:
         from pywebpush import webpush, WebPushException
@@ -85,17 +87,19 @@ def send_to(db, audience, title, body, url="/", user_id=None, rider_id=None, ord
             current_app.logger.exception("Push delivery failed.")
     try: db.commit()
     except Exception: db.rollback()
+    current_app.logger.info("Web Push delivery summary: audience=%s sent=%s attempted=%s", audience, sent, len(rows))
     return sent
 
 
 def notify_admin_new_order(db, order):
-    send_to(db, "admin", "New order received", f"{order.order_number} · Rs. {order.total_paisa / 100:.2f}", "/admin/orders", tag=f"new-order-{order.id}")
+    return send_to(db, "admin", "New order received", f"{order.order_number} · Rs. {order.total_paisa / 100:.2f}", "/admin/orders", tag=f"new-order-{order.id}")
 
 
 def notify_customer(db, order, title, body, tag):
-    send_to(db, "customer", title, body, f"/track/{order.tracking_token}", order_id=order.id, tag=tag)
+    return send_to(db, "customer", title, body, f"/track/{order.tracking_token}", order_id=order.id, tag=tag)
 
 
 def notify_rider_assignment(db, order, rider):
     if rider:
-        send_to(db, "rider", "New delivery assigned", f"{order.order_number} · Open your rider dashboard", "/rider/", rider_id=rider.id, tag=f"rider-assigned-{order.id}")
+        return send_to(db, "rider", "New delivery assigned", f"{order.order_number} · Open your rider dashboard", "/rider/", rider_id=rider.id, tag=f"rider-assigned-{order.id}")
+    return 0
